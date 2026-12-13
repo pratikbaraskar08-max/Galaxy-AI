@@ -24,6 +24,26 @@ class HayperFeatureCatalogTest {
     }
 
     @Test
+    fun requestedProductAreasAreTrackedInCatalog() {
+        val ids = HayperFeatureCatalog.capabilities.map { it.id }.toSet()
+        assertTrue(ids.containsAll(setOf(
+            "universal_search",
+            "news_search",
+            "image_search",
+            "video_search",
+            "maps_places",
+            "voice_studio",
+            "social_media_manager",
+            "admin_dashboard",
+            "cloud_workspace",
+            "agent_automation",
+            "multilingual",
+            "text_to_video",
+            "image_to_video",
+        )))
+    }
+
+    @Test
     fun capabilityLookupReturnsMatchingEntry() {
         assertNotNull(HayperFeatureCatalog.find("ai_chat"))
     }
