@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_service_description">這項系統權限能讓 Mika 讀取和操作螢幕上的任何內容。Mika 只會在自己的虛擬螢幕上使用這項權限來完成你交給它的任務；只有你把主螢幕上的任務交給它時，它才會在主螢幕上操作。</string>
+    <string name="a11y_service_description">這項系統權限能讓 Galaxy AI 讀取和操作螢幕上的任何內容。Galaxy AI 只會在自己的虛擬螢幕上使用這項權限來完成你交給它的任務；只有你把主螢幕上的任務交給它時，它才會在主螢幕上操作。</string>
     <string name="channel_attention">請你處理</string>
     <string name="takeover_title">請你處理</string>
     <string name="takeover_title_reason">請你處理：%1$s</string>
