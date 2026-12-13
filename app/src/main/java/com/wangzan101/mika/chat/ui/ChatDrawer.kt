@@ -178,7 +178,7 @@ fun ChatDrawer(
         Spacer(Modifier.height(10.dp))
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
-            DrawerEntry("account", MikaIcons.Star, "Log out", "drawer-account-logout", onLogout),
+            DrawerEntry("account", MikaIcons.LogOut, "Log out", "drawer-account-logout", onLogout),
             DrawerEntry("saved", MikaIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", MikaIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
             // 文件夹留给项目,文件库用文档图标
