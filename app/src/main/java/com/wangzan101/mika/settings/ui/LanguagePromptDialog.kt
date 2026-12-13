@@ -58,25 +58,29 @@ import com.wangzan101.mika.settings.ui.models.pick
 internal fun filterLanguages(query: String): List<AppLanguage> {
     val q = query.trim().lowercase()
     if (q.isEmpty()) return AppLanguage.entries
-    return AppLanguage.entries.filter { l ->
-        val name = l.name.lowercase()
-        val tag = l.tag?.lowercase().orEmpty()
-        name.contains(q) || tag.contains(q) || when (l) {
+    return AppLanguage.entries.filter { language ->
+        val aliases = when (language) {
             AppLanguage.System -> "system follow 跟随系统"
             AppLanguage.SimplifiedChinese -> "chinese 简体中文 中文"
             AppLanguage.TraditionalChinese -> "chinese 繁體中文 繁体中文 中文"
             AppLanguage.English -> "english 英文 英语"
-            AppLanguage.Japanese -> "japanese 日本語 日文 日语"
-            AppLanguage.Korean -> "korean 한국어 韩文 韩语"
-            AppLanguage.Spanish -> "spanish español 西班牙语"
-            AppLanguage.Portuguese -> "portuguese português 葡萄牙语"
-            AppLanguage.Russian -> "russian русский 俄语"
-            AppLanguage.Indonesian -> "indonesian bahasa 印尼语"
-            AppLanguage.Arabic -> "arabic العربية 阿拉伯语"
-            AppLanguage.Persian -> "persian فارسی 波斯语"
-            AppLanguage.Turkish -> "turkish türkçe 土耳其语"
-            AppLanguage.Vietnamese -> "vietnamese tiếng việt 越南语"
-        }.lowercase().contains(q)
+            AppLanguage.Hindi -> "hindi हिन्दी हिंदी"
+            AppLanguage.Bengali -> "bengali বাংলা"
+            AppLanguage.Telugu -> "telugu తెలుగు"
+            AppLanguage.Marathi -> "marathi मराठी"
+            AppLanguage.Tamil -> "tamil தமிழ்"
+            AppLanguage.Urdu -> "urdu اردو"
+            AppLanguage.Gujarati -> "gujarati ગુજરાતી"
+            AppLanguage.Kannada -> "kannada ಕನ್ನಡ"
+            AppLanguage.Malayalam -> "malayalam മലയാളം"
+            AppLanguage.Odia -> "odia oriya ଓଡ଼ିଆ"
+            AppLanguage.Punjabi -> "punjabi ਪੰਜਾਬੀ"
+            AppLanguage.Assamese -> "assamese অসমীয়া"
+            else -> ""
+        }
+        language.name.lowercase().contains(q) ||
+            language.tag.orEmpty().lowercase().contains(q) ||
+            aliases.lowercase().contains(q)
     }
 }
 
