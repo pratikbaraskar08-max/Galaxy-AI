@@ -94,9 +94,11 @@ fun PublicAccountScreen(
                     val authConfiguration = HayperAuthDefaults.configuration
                     Text(
                         if (authConfiguration.isReady) {
-                            "Authentication configuration is present. Sign-in still requires a verified server integration before these controls can be enabled."
+                            "Backend configured. Google sign-in is ready for the final verified sign-in integration."
+                        } else if (authConfiguration.backendBaseUrl.startsWith("https://")) {
+                            "HAYPER AI backend is configured. Google sign-in is waiting for the OAuth Web Client ID."
                         } else {
-                            "Google sign-in is not active yet. The following setup items are still required:"
+                            "Account sign-in is not active yet. The following setup items are still required:"
                         },
                         color = HayperMuted,
                         fontSize = 11.sp,
