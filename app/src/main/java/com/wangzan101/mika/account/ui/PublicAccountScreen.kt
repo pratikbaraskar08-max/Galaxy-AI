@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wangzan101.mika.account.HayperAuthDefaults
 
 private val HayperPurple = Color(0xFF8B43D6)
 private val HayperInk = Color(0xFF21172B)
@@ -90,11 +91,25 @@ fun PublicAccountScreen(
                     ) {
                         Text("Log in")
                     }
+                    val authConfiguration = HayperAuthDefaults.configuration
                     Text(
-                        "Account services are being connected. Google sign-in, sign-up and login will be enabled after secure authentication setup.",
+                        if (authConfiguration.isReady) {
+                            "Authentication configuration is present. Sign-in still requires a verified server integration before these controls can be enabled."
+                        } else {
+                            "Google sign-in is not active yet. The following setup items are still required:"
+                        },
                         color = HayperMuted,
                         fontSize = 11.sp,
                     )
+                    if (!authConfiguration.isReady) {
+                        authConfiguration.missingRequirements().forEach { requirement ->
+                            Text(
+                                "• $requirement",
+                                color = HayperMuted,
+                                fontSize = 11.sp,
+                            )
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(18.dp))
