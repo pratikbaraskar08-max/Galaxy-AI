@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
+        android:icon="@drawable/hayper_ai_logo_mark"
+        android:roundIcon="@drawable/hayper_ai_logo_mark"
         android:label="HAYPER AI STUDIO"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
