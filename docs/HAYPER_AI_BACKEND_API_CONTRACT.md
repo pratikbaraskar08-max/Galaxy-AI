@@ -130,3 +130,16 @@ The server owns the canonical price and entitlement catalog. The client only dis
 - Never make an account an admin merely because its email matches a client-side string. The owner account must be explicitly assigned through a secure backend bootstrap process.
 - Before enabling the live sign-in button, configure Google Cloud OAuth client IDs, Android package/signing SHA fingerprints, backend token validation, and the verified owner Gmail identity.
 - Never place a Google client secret or backend admin credential in either APK.
+
+
+## Public HAYPER AI account lifecycle
+
+The public app's entry flow should present **Continue with Google**, **Sign up**, **Log in**, and **Continue as guest**.
+
+- Google sign-in and sign-up use the same verified Google identity flow. On the first successful sign-in, the backend creates the internal user profile; on later sign-ins, it resumes the existing account.
+- Email/password registration and login must not be enabled unless the backend provides verified email ownership, secure password hashing, rate limits, reset/recovery, and abuse protection. Prefer Google sign-in initially.
+- Guest mode is optional and clearly identified. Guest data remains local until the user explicitly chooses an account migration/sync flow.
+- Logout must revoke/clear the app's access and refresh tokens, clear account-scoped cached data, and return to the welcome/login screen. Do not delete the user's server account or subscription when logging out.
+- Account deletion is a separate, confirmed workflow and must follow the published data-retention policy.
+- A visible Account/Profile entry in the public app should show the current signed-in email and provide **Log out**. A guest session should show **Sign in** instead.
+- The account UI must never claim a user is signed in until the backend has validated the identity token and issued the app session.
