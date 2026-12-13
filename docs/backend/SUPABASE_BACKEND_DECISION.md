@@ -43,3 +43,18 @@ No Supabase project has been created, no OAuth provider has been configured, and
 ## Owner action needed
 
 Create the Supabase project while signed into the owner's account. Then provide only the **Project URL** and **anon/public key** for client configuration. Never provide the service-role key, database password, Google client secret, or payment secrets in chat.
+
+
+## Provisioned project status (2026-12-14)
+
+- Supabase project **HAYPER AI** has been created in the owner's **Hayper ai** organization.
+- Project reference: `hfosnbooorolxcufmxxm`.
+- Region: `ap-south-1` (Mumbai).
+- Project status at verification: `ACTIVE_HEALTHY`.
+- Initial migration `initial_hayper_ai_schema` was applied successfully.
+- Verified six public tables: `profiles`, `app_roles`, `subscriptions`, `access_grants`, `usage_events`, and `audit_events`; RLS is enabled on all six.
+- Supabase security checks returned no warning-level findings at the time of verification.
+- Project URL: `https://hfosnbooorolxcufmxxm.supabase.co`.
+- Publishable/anon key exists in Supabase. It is intentionally not committed to Git.
+
+Still pending: configure Google OAuth credentials, implement and deploy authenticated Edge Functions, bootstrap the verified owner role securely, configure app clients, and run end-to-end authorization tests. No user login is live yet.
