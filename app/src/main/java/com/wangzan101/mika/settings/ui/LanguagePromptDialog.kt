@@ -64,18 +64,6 @@ internal fun filterLanguages(query: String): List<AppLanguage> {
             AppLanguage.SimplifiedChinese -> "chinese 简体中文 中文"
             AppLanguage.TraditionalChinese -> "chinese 繁體中文 繁体中文 中文"
             AppLanguage.English -> "english 英文 英语"
-            AppLanguage.Hindi -> "hindi हिन्दी हिंदी"
-            AppLanguage.Bengali -> "bengali বাংলা"
-            AppLanguage.Telugu -> "telugu తెలుగు"
-            AppLanguage.Marathi -> "marathi मराठी"
-            AppLanguage.Tamil -> "tamil தமிழ்"
-            AppLanguage.Urdu -> "urdu اردو"
-            AppLanguage.Gujarati -> "gujarati ગુજરાતી"
-            AppLanguage.Kannada -> "kannada ಕನ್ನಡ"
-            AppLanguage.Malayalam -> "malayalam മലയാളം"
-            AppLanguage.Odia -> "odia oriya ଓଡ଼ିଆ"
-            AppLanguage.Punjabi -> "punjabi ਪੰਜਾਬੀ"
-            AppLanguage.Assamese -> "assamese অসমীয়া"
             else -> ""
         }
         language.name.lowercase().contains(q) ||
