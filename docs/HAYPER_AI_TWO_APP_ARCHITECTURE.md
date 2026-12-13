@@ -65,6 +65,48 @@ Both apps may use the same backend, but must use separate client identities and 
 6. Add user, usage, provider, subscription, and configuration workflows with audit logging.
 7. Run unit, integration, authorization, privacy, and release-build tests for both apps independently.
 
+## Plans and feature access
+
+Use server-enforced entitlements. The agreed starting prices are:
+
+| Plan | Price | Billing period |
+|---|---:|---|
+| Free | ₹0 | No subscription |
+| Pro Monthly | ₹399 | 1 month |
+| Pro Annual | ₹1,299 | 12 months |
+
+Free-plan access:
+- AI chat and text answers.
+- Web search and search categories, subject to fair-use limits and provider availability.
+- Image search and basic image viewing; image generation may have a limited free allowance only if provider costs permit.
+
+Pro-plan access:
+- Video generation and advanced video creation.
+- VFX tools and advanced video effects/rendering.
+- Voice generation / premium text-to-speech and eligible voice tools.
+- Any other high-cost generation feature explicitly marked Pro in the server entitlement catalog.
+
+Free access must not be advertised as unlimited. Apply transparent fair-use quotas, abuse prevention, and provider-cost limits. Show the user their remaining allowance and upgrade requirements before starting a paid-only task. Never silently start a billable provider operation.
+
+Administrator entitlement:
+- The designated owner/admin account receives a permanent admin entitlement override: subscription price ₹0 and no Pro paywall.
+- This exemption is assigned server-side to a verified admin role, not by a client-side email check or editable profile field.
+- Studio must show the admin account's plan as Admin / Free access and record the exemption in the audit log.
+- Admin exemption does not bypass provider costs, safety controls, or external service permissions.
+
+## Subscription, usage and audit records
+
+Studio must show live, paginated records and date filters for:
+- account registrations, account status, last activity, and user-selected plan;
+- subscription start/end, renewal state, cancellation, payment-provider transaction reference, refunds, and webhook outcomes;
+- per-user and aggregate chat/model usage, search requests, image jobs, video jobs, VFX jobs, voice jobs, code tasks, failures, and estimated provider cost;
+- task IDs, timestamps, status, duration, provider/model identifiers, and safe error codes;
+- admin actions, plan/entitlement changes, support actions, and feature-flag changes.
+
+Do not put full private chat prompts, generated private media, payment card details, or provider secrets into general admin analytics. Use metadata and aggregate counts by default. Any exceptional support access to private content must be separately permissioned, time-limited, disclosed, and audited.
+
+Payment activation is a separate release gate: integrate a supported payment provider, verify webhook signatures server-side, reconcile payment state on the backend, and test renewals/cancellations/refunds before accepting real payments. Do not enable live billing until the owner completes required merchant/KYC setup and explicitly approves activation.
+
 ## Current implementation status
 
 This document records the approved product architecture. It does **not** mean that a second APK, shared production database, admin login, or live analytics backend already exists. Those require implementation, configuration, security review, and successful CI builds.
