@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/media/logo.png" alt="Mika" width="88" />
+<img src="docs/media/logo.png" alt="Galaxy AI" width="88" />
 
-# Mika
+# Galaxy AI
 
 **The AI assistant that lives in your phone: say one sentence, and it gets the job done in the background.**
 
@@ -15,7 +15,7 @@ It operates apps, browses the web, runs code, makes images and videos, answers a
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
 
-<img src="docs/media/readme/hero.webp" width="100%" alt="Mika intro animation: it opens with the Mika logo and the line &quot;The AI assistant that lives in your phone&quot;; then say &quot;compare three milk tea shops nearby and make a table&quot;, keep scrolling your phone while Mika opens a delivery app on its background screen, compares the shops one by one and hands back a table; then three real screen recordings: comparing two phones on the web as a table, saving three cafés seen on Xiaohongshu to Dianping, and charting a bill; finally the eight kinds of things it can do" />
+<img src="docs/media/readme/hero.webp" width="100%" alt="Galaxy AI intro animation: it opens with the Mika logo and the line &quot;The AI assistant that lives in your phone&quot;; then say &quot;compare three milk tea shops nearby and make a table&quot;, keep scrolling your phone while Mika opens a delivery app on its background screen, compares the shops one by one and hands back a table; then three real screen recordings: comparing two phones on the web as a table, saving three cafés seen on Xiaohongshu to Dianping, and charting a bill; finally the eight kinds of things it can do" />
 
 English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-Hant.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Español](docs/readme/README.es.md) · [Türkçe](docs/readme/README.tr.md) · [Tiếng Việt](docs/readme/README.vi.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md)
 
@@ -26,7 +26,7 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 <td align="center" width="20%" valign="top">📱<br/><b>Leaves your screen alone</b><br/><sub>Works on a separate background screen while you use your phone</sub></td>
 <td align="center" width="20%" valign="top">🧩<br/><b>Works with any app</b><br/><sub>Reads the screen and finds buttons like a person, no per-app integration</sub></td>
 <td align="center" width="20%" valign="top">📲<br/><b>Install and go</b><br/><sub>One APK: no root, no computer kept plugged in</sub></td>
-<td align="center" width="20%" valign="top">🔒<br/><b>Your data stays on your phone</b><br/><sub>No Mika server; it talks only to the model you pick</sub></td>
+<td align="center" width="20%" valign="top">🔒<br/><b>Your data stays on your phone</b><br/><sub>No Galaxy AI server; it talks only to the model you pick</sub></td>
 <td align="center" width="20%" valign="top">🧠<br/><b>Gets better with use</b><br/><sub>Remembers your preferences and turns finished tasks into skills</sub></td>
 </tr>
 </table>

@@ -17,7 +17,7 @@
     <string name="calls_summary_pending">Beklemede</string>
     <string name="calls_summary_done">Tamamlandı</string>
     <string name="calls_summary_unknown">Bilinmiyor</string>
-    <string name="a11y_service_description">Bu sistem izni, Mika\'nın herhangi bir ekrandakini okumasını ve işlemesini sağlar. Mika bunu yalnızca kendi sanal ekranında, verdiğiniz görevleri yapmak için kullanır; ana ekranınızda yalnızca orada bir görev verdiğinizde işlem yapar.</string>
+    <string name="a11y_service_description">Bu sistem izni, Galaxy AI\'nın herhangi bir ekrandakini okumasını ve işlemesini sağlar. Galaxy AI bunu yalnızca kendi sanal ekranında, verdiğiniz görevleri yapmak için kullanır; ana ekranınızda yalnızca orada bir görev verdiğinizde işlem yapar.</string>
     <string name="channel_attention">Size ihtiyaç duyuyor</string>
     <string name="takeover_title">Size ihtiyaç duyuyor</string>
     <string name="takeover_title_reason">Size ihtiyaç duyuyor: %1$s</string>
