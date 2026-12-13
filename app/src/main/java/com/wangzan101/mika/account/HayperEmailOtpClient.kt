@@ -8,6 +8,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
+import java.net.URI
 
 data class HayperEmailSession(
     val accessToken: String,
@@ -31,7 +32,11 @@ class HayperEmailOtpClient(
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     init {
-        require(baseUrl.startsWith("https://")) { "A secure HTTPS backend URL is required." }
+        val backendUri = URI(baseUrl)
+        val secure = backendUri.scheme.equals("https", ignoreCase = true)
+        val localTest = backendUri.scheme.equals("http", ignoreCase = true) &&
+            (backendUri.host == "localhost" || backendUri.host == "127.0.0.1")
+        require(secure || localTest) { "A secure HTTPS backend URL is required." }
         require(publishableKey.isNotBlank()) { "A Supabase publishable key is required." }
     }
 
