@@ -64,6 +64,27 @@ class HayperEmailOtpClient(
         )
     }
 
+
+    /** Refreshes an expired access token using Supabase's rotating refresh token. */
+    suspend fun refreshSession(session: HayperEmailSession): HayperEmailSession = withContext(Dispatchers.IO) {
+        require(session.refreshToken.isNotBlank()) { "A refresh token is required." }
+        val result = post(
+            "token?grant_type=refresh_token",
+            JSONObject().put("refresh_token", session.refreshToken),
+        )
+        val user = result.optJSONObject("user")
+        val refreshedUserId = user?.optString("id").orEmpty()
+        if (refreshedUserId.isNotBlank() && refreshedUserId != session.userId) {
+            throw IOException("Refreshed account identity did not match the signed-in account.")
+        }
+        HayperEmailSession(
+            accessToken = result.getString("access_token"),
+            refreshToken = result.optString("refresh_token").takeIf { it.isNotBlank() } ?: session.refreshToken,
+            userId = refreshedUserId.ifBlank { session.userId },
+            email = user?.optString("email")?.takeIf { !it.isNullOrBlank() } ?: session.email,
+        )
+    }
+
     private fun post(path: String, payload: JSONObject): JSONObject {
         val request = Request.Builder()
             .url("$baseUrl/auth/v1/$path")
