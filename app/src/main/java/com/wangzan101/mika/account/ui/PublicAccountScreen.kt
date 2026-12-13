@@ -8,13 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +26,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.account.HayperAuthDefaults
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.MikaTextField
 import com.wangzan101.mika.account.HayperEmailSession
 import kotlinx.coroutines.launch
 
@@ -86,7 +84,7 @@ fun PublicAccountScreen(
                         color = HayperMuted,
                         fontSize = 13.sp,
                     )
-                    OutlinedTextField(
+                    MikaTextField(
                         value = email,
                         onValueChange = { email = it; message = null },
                         modifier = Modifier.fillMaxWidth(),
@@ -105,7 +103,8 @@ fun PublicAccountScreen(
                             label = { Text("6-digit email code") },
                         )
                     }
-                    Button(
+                    MikaButton(
+                        text = if (busy) "Please wait..." else if (codeSent) "Verify code and continue" else "Send email code",
                         onClick = {
                             message = null
                             busy = true
@@ -127,18 +126,18 @@ fun PublicAccountScreen(
                         },
                         enabled = otpReady && !busy && if (codeSent) code.length == 6 else email.contains("@"),
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        if (busy) CircularProgressIndicator() else Text(if (codeSent) "Verify code and continue" else "Send email code")
-                    }
+                    )
                     if (codeSent) {
-                        OutlinedButton(
+                        MikaButton(
+                            text = "Change email address",
                             onClick = { codeSent = false; code = ""; message = null },
                             enabled = !busy,
+                            kind = ButtonKind.Secondary,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Change email address") }
+                        )
                     }
                     message?.let {
-                        Text(it, color = if (it.startsWith("Code sent")) HayperPurple else MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                        Text(it, color = if (it.startsWith("Code sent")) HayperPurple else HayperMuted, fontSize = 12.sp)
                     }
                     if (!otpReady) {
                         Text("Email sign-in needs a Supabase HTTPS URL and publishable key.", color = HayperMuted, fontSize = 11.sp)
