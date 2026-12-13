@@ -1,0 +1,80 @@
+package com.wangzan101.mika.account
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.io.IOException
+
+data class HayperEmailSession(
+    val accessToken: String,
+    val refreshToken: String,
+    val userId: String,
+    val email: String?,
+)
+
+/**
+ * Supabase passwordless email OTP client.
+ *
+ * The publishable key is a public client identifier; authorization is enforced by
+ * Supabase Auth and RLS. Never place a service-role key or SMTP credential here.
+ */
+class HayperEmailOtpClient(
+    backendBaseUrl: String,
+    private val publishableKey: String,
+    private val httpClient: OkHttpClient = OkHttpClient(),
+) {
+    private val baseUrl = backendBaseUrl.trimEnd('/')
+    private val jsonType = "application/json; charset=utf-8".toMediaType()
+
+    init {
+        require(baseUrl.startsWith("https://")) { "A secure HTTPS backend URL is required." }
+        require(publishableKey.isNotBlank()) { "A Supabase publishable key is required." }
+    }
+
+    suspend fun sendCode(email: String) = withContext(Dispatchers.IO) {
+        val normalizedEmail = email.trim().lowercase()
+        require(normalizedEmail.matches(Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))) {
+            "Enter a valid email address."
+        }
+        post("otp", JSONObject().put("email", normalizedEmail).put("create_user", true))
+    }
+
+    suspend fun verifyCode(email: String, code: String): HayperEmailSession = withContext(Dispatchers.IO) {
+        val normalizedEmail = email.trim().lowercase()
+        val normalizedCode = code.trim()
+        require(normalizedCode.matches(Regex("^\\d{6}$"))) { "Enter the 6-digit email code." }
+        val result = post(
+            "verify",
+            JSONObject().put("email", normalizedEmail).put("token", normalizedCode).put("type", "email"),
+        )
+        HayperEmailSession(
+            accessToken = result.getString("access_token"),
+            refreshToken = result.getString("refresh_token"),
+            userId = result.getJSONObject("user").getString("id"),
+            email = result.optJSONObject("user")?.optString("email")?.takeIf { !it.isNullOrBlank() },
+        )
+    }
+
+    private fun post(path: String, payload: JSONObject): JSONObject {
+        val request = Request.Builder()
+            .url("$baseUrl/auth/v1/$path")
+            .header("apikey", publishableKey)
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json")
+            .post(payload.toString().toRequestBody(jsonType))
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val message = runCatching { JSONObject(body).optString("msg").ifBlank { JSONObject(body).optString("message") } }.getOrNull()
+                throw IOException(message?.takeIf { it.isNotBlank() } ?: "Email sign-in failed (HTTP ${response.code}).")
+            }
+            if (body.isBlank()) return JSONObject()
+            return JSONObject(body)
+        }
+    }
+}
