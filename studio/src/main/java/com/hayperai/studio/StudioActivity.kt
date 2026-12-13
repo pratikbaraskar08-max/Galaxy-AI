@@ -92,12 +92,13 @@ private fun StudioLoginScreen() {
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("Setup status: Not connected", color = Ink, fontWeight = FontWeight.Bold)
-                    Text("Before Studio can open its real admin dashboard:", color = Muted, fontSize = 12.sp)
-                    Text("• Deploy the secure HTTPS backend", color = Muted, fontSize = 12.sp)
+                    Text("Backend: Connected", color = Ink, fontWeight = FontWeight.Bold)
+                    Text("Studio overview API is deployed with JWT verification and server-side owner/admin role checks.", color = Muted, fontSize = 12.sp)
+                    Text("Still required before dashboard access:", color = Muted, fontSize = 12.sp)
                     Text("• Configure the separate Studio Google OAuth client", color = Muted, fontSize = 12.sp)
-                    Text("• Verify and assign the owner admin role on the server", color = Muted, fontSize = 12.sp)
-                    Text("• Connect live admin APIs and verify access controls", color = Muted, fontSize = 12.sp)
+                    Text("• Sign in once and verify the owner's Auth user ID", color = Muted, fontSize = 12.sp)
+                    Text("• Assign the owner role securely on the server", color = Muted, fontSize = 12.sp)
+                    Text("• Connect the signed-in session to the overview API", color = Muted, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(18.dp))
