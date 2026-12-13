@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 桌面图标前景(108dp 自适应图层),也作安卓 13+ 主题图标的单色层。由 tools/brand/build_icons.py 生成,不要手改 -->
+<!-- HAYPER AI monochrome launcher mark: original H/orbit/waveform identity. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFF6F4EF"
-        android:pathData="M36.38,38.94L46.21,38.94A4.52,4.52 0 0,1 50.72,43.46L50.72,64.54A4.52,4.52 0 0,1 46.21,69.06L36.38,69.06A4.52,4.52 0 0,1 31.86,64.54L31.86,43.46A4.52,4.52 0 0,1 36.38,38.94ZM61.79,38.94L71.62,38.94A4.52,4.52 0 0,1 76.14,43.46L76.14,64.54A4.52,4.52 0 0,1 71.62,69.06L61.79,69.06A4.52,4.52 0 0,1 57.28,64.54L57.28,43.46A4.52,4.52 0 0,1 61.79,38.94ZM49.08,54.64L50.72,54.64A3.28,3.28 0 0,0 57.28,54.64L58.92,54.64L58.92,64.54L57.42,65.67A1.51,1.51 0 0,0 55.96,64.54L52.04,64.54A1.51,1.51 0 0,0 50.58,65.67L49.08,64.54Z" />
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,34 L34,74 L43,74 L43,59 L65,59 L65,74 L74,74 L74,34 L65,34 L65,50 L43,50 L43,34 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M18,57 C28,26 77,18 91,43 C103,65 77,88 51,88 C34,88 23,81 18,70" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M23,77 L23,84 L26,84 L26,77 Z M29,73 L29,88 L32,88 L32,73 Z M35,77 L35,84 L38,84 L38,77 Z M70,77 L70,84 L73,84 L73,77 Z M76,73 L76,88 L79,88 L79,73 Z M82,77 L82,84 L85,84 L85,77 Z" />
 </vector>
