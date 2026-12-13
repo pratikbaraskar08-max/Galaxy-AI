@@ -6,6 +6,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import java.io.IOException
 
 internal data class StudioSession(val accessToken: String, val refreshToken: String)
@@ -74,9 +75,8 @@ internal class StudioBackendClient(
 private fun String.jsonEscaped(): String =
     replace("\\", "\\\\").replace("\"", "\\\"")
 
-private fun String.jsonString(key: String): String? {
-    val pattern = Regex("\"\${Regex.escape(key)}\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"")
-    return pattern.find(this)?.groupValues?.get(1)
-        ?.replace("\\\"", "\"")
-        ?.replace("\\\\", "\\")
+private fun String.jsonString(key: String): String? = try {
+    JSONObject(this).optString(key).takeIf { it.isNotEmpty() && it != "null" }
+} catch (_: Exception) {
+    null
 }
