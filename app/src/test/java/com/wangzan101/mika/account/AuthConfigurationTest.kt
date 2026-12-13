@@ -9,9 +9,15 @@ class AuthConfigurationTest {
     fun defaultsKeepAuthenticationDisabled() {
         assertFalse(HayperAuthDefaults.configuration.isReady)
         assertEquals(
-            2,
+            1,
             HayperAuthDefaults.configuration.missingRequirements().size,
         )
+    }
+
+    @Test
+    fun defaultBackendEndpointIsConfiguredButGoogleAuthRemainsDisabled() {
+        assertTrue(HayperAuthDefaults.configuration.backendBaseUrl.startsWith("https://"))
+        assertFalse(HayperAuthDefaults.configuration.isReady)
     }
 
     @Test
