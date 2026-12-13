@@ -83,8 +83,26 @@ private fun StudioLoginScreen() {
                 }
             }
             Spacer(Modifier.height(18.dp))
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0E8FA)),
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Setup status: Not connected", color = Ink, fontWeight = FontWeight.Bold)
+                    Text("Before Studio can open its real admin dashboard:", color = Muted, fontSize = 12.sp)
+                    Text("• Deploy the secure HTTPS backend", color = Muted, fontSize = 12.sp)
+                    Text("• Configure the separate Studio Google OAuth client", color = Muted, fontSize = 12.sp)
+                    Text("• Verify and assign the owner admin role on the server", color = Muted, fontSize = 12.sp)
+                    Text("• Connect live admin APIs and verify access controls", color = Muted, fontSize = 12.sp)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
             Text(
-                "Important: Gmail sign-in alone does not grant admin access. The backend must verify the approved owner account and Studio admin role.",
+                "No sample users, payments, or usage figures are shown as real data. Gmail sign-in alone does not grant admin access; the backend must verify the approved owner account and Studio admin role.",
                 color = Muted,
                 fontSize = 12.sp
             )
