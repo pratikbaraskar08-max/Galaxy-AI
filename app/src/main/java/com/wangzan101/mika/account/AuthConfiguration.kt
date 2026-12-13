@@ -38,5 +38,11 @@ data class AuthConfiguration(
  * must inject real public configuration and still validate Google ID tokens server-side.
  */
 object HayperAuthDefaults {
-    val configuration = AuthConfiguration()
+    // Public project URL only; the Google OAuth client ID is supplied after setup.
+    // No service-role key or provider secret belongs in the Android application.
+    val configuration = AuthConfiguration(
+        backendBaseUrl = "https://hfosnbooorolxcufmxxm.supabase.co",
+    )
+
+    val accountApiClient = HayperAccountApiClient(configuration.backendBaseUrl)
 }
