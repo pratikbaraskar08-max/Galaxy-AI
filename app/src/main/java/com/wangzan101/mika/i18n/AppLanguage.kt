@@ -65,6 +65,29 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
         private const val PREFS = "app_language"
         private const val KEY_TAG = "tag"
         private const val KEY_PROMPTED = "language_prompted"
+        private const val KEY_DEFAULT_APPLIED = "default_english_applied"
+
+        /**
+         * First-run app UI default: English. Once initialized, keep any language the user selects,
+         * including System. Chat response language remains controlled separately by the AI/provider.
+         */
+        fun ensureDefaultEnglish(context: Context) {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_DEFAULT_APPLIED, false)) return
+            if (systemManaged) {
+                val manager = context.getSystemService(LocaleManager::class.java)
+                if (manager.applicationLocales.isEmpty) {
+                    manager.applicationLocales = LocaleList.forLanguageTags("en")
+                }
+            } else if (!prefs.contains(KEY_TAG)) {
+                prefs.edit().putString(KEY_TAG, "en").apply()
+                legacyTag = "en"
+                legacyLoaded = true
+                cached = null
+                applyDefaultLocale(context)
+            }
+            prefs.edit().putBoolean(KEY_DEFAULT_APPLIED, true).apply()
+        }
 
         /** 是否已经向用户展示过初次/更新语言选择提示。 */
         fun hasPrompted(context: Context): Boolean =
