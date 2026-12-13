@@ -17,4 +17,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Galaxy AI"
-include(":core", ":app")
+include(":core", ":app", ":studio")
