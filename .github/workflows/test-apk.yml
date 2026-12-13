@@ -1,6 +1,6 @@
-name: HAYPER AI Dev APK
+name: HAYPER AI
 
-# Build a dev APK from any branch on demand (Actions › HAYPER AI Dev APK › Run workflow).
+# Build a dev APK from any branch on demand (Actions › HAYPER AI › Run workflow).
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   apk:
-    name: Build and upload HAYPER AI Dev
+    name: Build and upload HAYPER AI
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
