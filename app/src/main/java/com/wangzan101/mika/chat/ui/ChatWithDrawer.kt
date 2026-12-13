@@ -100,6 +100,7 @@ fun ChatWithDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onSettings: () -> Unit,
+    onLogout: () -> Unit = {},
     onAbout: () -> Unit = {},
     /** 有新版:侧栏顶部设置左边出「更新」按钮。 */
     onUpdate: (() -> Unit)? = null,
@@ -462,6 +463,7 @@ fun ChatWithDrawer(
                     onSearchFilterChange = { searchFilter = it },
                     onNew = { close { vm.newConversation(); onRegularChat() } },
                     onSettings = { leave(onSettings) },
+                    onLogout = { leave(onLogout) },
                     onAbout = { leave(onAbout) },
                     aboutDot = skillsPending > 0,
                     onUpdate = onUpdate,
