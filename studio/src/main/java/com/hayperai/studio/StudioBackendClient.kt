@@ -6,7 +6,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
 import java.io.IOException
 
 internal data class StudioSession(val accessToken: String, val refreshToken: String)
@@ -19,15 +18,18 @@ internal class StudioBackendClient(
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     suspend fun sendCode(email: String) = withContext(Dispatchers.IO) {
-        postAuth("otp", JSONObject().put("email", email.trim().lowercase()).put("create_user", true))
+        postAuth("otp", """{"email":"${email.trim().lowercase().jsonEscaped()}","create_user":true}""")
     }
 
     suspend fun verifyCode(email: String, code: String): StudioSession = withContext(Dispatchers.IO) {
         val result = postAuth(
             "verify",
-            JSONObject().put("email", email.trim().lowercase()).put("token", code.trim()).put("type", "email"),
+            """{"email":"${email.trim().lowercase().jsonEscaped()}","token":"${code.trim().jsonEscaped()}","type":"email"}""",
         )
-        StudioSession(result.getString("access_token"), result.getString("refresh_token"))
+        StudioSession(
+            result.jsonString("access_token") ?: throw IOException("Email verification response did not include an access token."),
+            result.jsonString("refresh_token") ?: throw IOException("Email verification response did not include a refresh token."),
+        )
     }
 
     suspend fun loadOverview(session: StudioSession): String = withContext(Dispatchers.IO) {
@@ -45,27 +47,36 @@ internal class StudioBackendClient(
             }
             if (!response.isSuccessful) throw IOException("Studio overview failed (HTTP ${response.code}).")
             if (body.isBlank()) throw IOException("Studio returned an empty response.")
-            JSONObject(body).toString(2)
+            body
         }
     }
 
-    private fun postAuth(path: String, payload: JSONObject): JSONObject {
+    private fun postAuth(path: String, payload: String): String {
         val request = Request.Builder()
             .url("$baseUrl/auth/v1/$path")
             .header("apikey", publishableKey)
             .header("Content-Type", "application/json")
             .header("Accept", "application/json")
-            .post(payload.toString().toRequestBody(jsonType))
+            .post(payload.toRequestBody(jsonType))
             .build()
         http.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                val message = runCatching {
-                    JSONObject(body).optString("msg").ifBlank { JSONObject(body).optString("message") }
-                }.getOrNull()
+                val message = body.jsonString("msg")?.takeIf { it.isNotBlank() }
+                    ?: body.jsonString("message")?.takeIf { it.isNotBlank() }
                 throw IOException(message?.takeIf { it.isNotBlank() } ?: "Email verification failed (HTTP ${response.code}).")
             }
-            return JSONObject(body)
+            return body
         }
     }
+}
+
+private fun String.jsonEscaped(): String =
+    replace("\\", "\\\\").replace("\"", "\\\"")
+
+private fun String.jsonString(key: String): String? {
+    val pattern = Regex("\"\${Regex.escape(key)}\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"")
+    return pattern.find(this)?.groupValues?.get(1)
+        ?.replace("\\\"", "\"")
+        ?.replace("\\\\", "\\")
 }
