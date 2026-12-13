@@ -60,7 +60,7 @@ class StudioBackendClientTest {
     fun overviewSendsBearerTokenAndReturnsOnlyForAuthorizedRole() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{"users":4}"""))
         val result = client.loadOverview(StudioSession("owner-token", "refresh"))
-        assertTrue(result.contains("\"users\": 4"))
+        assertTrue(result.contains("\"users\":4"))
         val request = server.takeRequest()
         assertEquals("/functions/v1/studio-overview", request.path)
         assertEquals("Bearer owner-token", request.getHeader("Authorization"))
