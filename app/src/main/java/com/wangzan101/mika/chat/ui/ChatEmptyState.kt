@@ -58,7 +58,6 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalTime
 
 /**
  * 空对话:上面是 App 星云,下面是问候、一句价值主张和一条跟着星云换的示例(推广按顺序最先出)。
@@ -76,7 +75,6 @@ internal fun EmptyState(
 ) {
     val c = MikaTheme.colors
     val context = LocalContext.current
-    val hour = remember(conversation) { LocalTime.now().hour }
     // 每次打开一个空对话换一种排法
     val seed = remember(conversation) { System.nanoTime() }
     val ideas by produceState<EmptyIdeas?>(null, seed) {
@@ -111,8 +109,8 @@ internal fun EmptyState(
             Modifier.fillMaxWidth().padding(horizontal = 24.dp).graphicsLayer { alpha = 0.35f + 0.65f * (dim - 0.32f) / 0.68f },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(ChatCopy.greeting(hour), style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
-            Text(ChatCopy.EMPTY_VALUE, Modifier.padding(top = 6.dp), style = EmptyLead, color = c.ink3, textAlign = TextAlign.Center)
+            Text("What will you create today?", style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
+            Text("Meet HAYPER AI — chat, search, create and build.", Modifier.padding(top = 6.dp), style = EmptyLead, color = c.ink3, textAlign = TextAlign.Center)
             Box(Modifier.padding(top = 16.dp).heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
                 // 打字时收起,输入框上方不留任何示例
                 LinkedIdea(linked.takeIf { !active }, reduceMotion) { l ->
