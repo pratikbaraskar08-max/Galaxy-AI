@@ -50,7 +50,6 @@ class HayperEmailOtpClientTest {
         assertEquals("email", org.json.JSONObject(request.body.readUtf8()).getString("type"))
     }
 
-
     @Test fun refreshSessionRotatesTokensAndPreservesIdentity() = runBlocking {
         server.enqueue(
             MockResponse().setResponseCode(200).setBody(
@@ -82,9 +81,11 @@ class HayperEmailOtpClientTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
-    fun rejectsInvalidEmailBeforeNetworkCall() = runBlocking {
-        val client = HayperEmailOtpClient(server.url("/").toString().removeSuffix("/"), "sb_publishable_test")
-        client.sendCode("not-an-email")
+    fun rejectsInvalidEmailBeforeNetworkCall() {
+        runBlocking {
+            val client = HayperEmailOtpClient(server.url("/").toString().removeSuffix("/"), "sb_publishable_test")
+            client.sendCode("not-an-email")
+        }
     }
 
     @Test fun invalidCodeIsRejected() = runBlocking {
