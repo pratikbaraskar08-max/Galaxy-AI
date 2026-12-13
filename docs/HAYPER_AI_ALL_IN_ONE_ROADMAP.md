@@ -5,6 +5,12 @@ Evolve this Android assistant into a modular all-in-one assistant while preservi
 
 This document is a roadmap, not a claim that every integration is already implemented.
 
+## Language and interface policy
+- Default app interface language is English: dashboard, navigation, settings, buttons, and system labels.
+- Users may explicitly change the app interface language in Settings; remember their selection.
+- AI chat, search prompts, translations, and generated content remain multilingual and should normally reply in the user's input language when the selected model supports it.
+- Voice input/output language availability is provider-dependent and must be shown accurately.
+
 ## Product modules
 
 1. **Unified AI Chat**
