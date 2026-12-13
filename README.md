@@ -8,12 +8,12 @@
 
 It operates apps, browses the web, runs code, makes images and videos, answers and places calls, and reads and writes your phone's data. It works on a hidden background screen, so you keep using your phone as usual.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download.en.dark.svg" /><img src="docs/media/readme/download.en.light.svg" height="102" alt="Download APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star.en.dark.svg" /><img src="docs/media/readme/star.en.light.svg" height="102" alt="Star" /></picture></a>
+<a href="https://github.com/pratikbaraskar08-max/Galaxy-AI/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download.en.dark.svg" /><img src="docs/media/readme/download.en.light.svg" height="102" alt="Download APK" /></picture></a>&nbsp;<a href="https://github.com/pratikbaraskar08-max/Galaxy-AI"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star.en.dark.svg" /><img src="docs/media/readme/star.en.light.svg" height="102" alt="Star" /></picture></a>
 
 <sub>Android 10+ · Open source and free · No server · No root</sub><br/>
 <sub><a href="#get-started-in-three-steps">Get started ↓</a> · <a href="docs/README.en.md">Docs</a></sub>
 
-<a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
+<a href="https://github.com/pratikbaraskar08-max/Galaxy-AI"><img src="https://img.shields.io/github/stars/pratikbaraskar08-max/Galaxy-AI?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/pratikbaraskar08-max/Galaxy-AI/releases"><img src="https://img.shields.io/github/downloads/pratikbaraskar08-max/Galaxy-AI/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/pratikbaraskar08-max/Galaxy-AI/releases/latest"><img src="https://img.shields.io/github/v/release/pratikbaraskar08-max/Galaxy-AI?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
 
 <img src="docs/media/readme/hero.webp" width="100%" alt="Galaxy AI intro animation: it opens with the Mika logo and the line &quot;The AI assistant that lives in your phone&quot;; then say &quot;compare three milk tea shops nearby and make a table&quot;, keep scrolling your phone while Mika opens a delivery app on its background screen, compares the shops one by one and hands back a table; then three real screen recordings: comparing two phones on the web as a table, saving three cafés seen on Xiaohongshu to Dianping, and charting a bill; finally the eight kinds of things it can do" />
 
@@ -96,14 +96,14 @@ You can also say:
 
 ## Get started in three steps
 
-1. **Install**: download the APK from [Releases](https://github.com/wangzan101/Mika/releases/latest).
+1. **Install**: download the APK from [Releases](https://github.com/pratikbaraskar08-max/Galaxy-AI/releases/latest).
 2. **Connect a model**: in Settings › Model, enter an API key, or just sign in with a ChatGPT, xAI or OpenRouter account ([models and sign-in](docs/models.en.md)). Models are billed at the provider's prices; Mika itself is free.
 3. **To operate phone apps**: follow the "Set up phone control" wizard in Settings and pair wireless debugging on the phone once ([setup guide](docs/setup-guide.en.md)). Skip this if you only want chat, web and files.
 
 Then try saying: "Set alarms for 9:40 and 10:00 tomorrow morning".
 
 > 💡 Have a computer handy? Send this to the AI agent on it and it will set everything up for you:<br/>
-> `Follow https://github.com/wangzan101/Mika/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
+> `Follow https://github.com/pratikbaraskar08-max/Galaxy-AI/blob/main/docs/install-with-agent.en.md to install Mika on the Android phone connected over USB.`
 
 ## And more
 
@@ -154,7 +154,7 @@ You can also skip the key and sign in with a ChatGPT (Plus / Pro), xAI / Grok or
 
 ## Which phones
 
-Chat, web and files work from Android 10; operating apps needs Android 12, and **Android 14+ is recommended**. Not sure your phone is up to it? Run Settings › Advanced › **Compatibility self-check**: it takes about a minute, and you can [send us the results](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) in one tap.
+Chat, web and files work from Android 10; operating apps needs Android 12, and **Android 14+ is recommended**. Not sure your phone is up to it? Run Settings › Advanced › **Compatibility self-check**: it takes about a minute, and you can [send us the results](https://github.com/pratikbaraskar08-max/Galaxy-AI/issues/new?template=device-report.yml) in one tap.
 
 <details>
 <summary>Detailed requirements</summary>
@@ -187,7 +187,7 @@ Chat, web and files work from Android 10; operating apps needs Android 12, and *
 
 **Is the app in English?** Yes. The app UI comes in English, Arabic, Persian, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, Portuguese, Russian, Indonesian, Turkish and Vietnamese, follows your system language, and can be switched in Settings › Language & appearance. The built-in app and website knowledge is written in Chinese, but that doesn't limit you: the model reads it fine, and you can talk to Mika in English.
 
-**Where do updates come from?** Only from this repository's [Releases](https://github.com/wangzan101/Mika/releases); you can also upgrade in the app from About › Check for updates.
+**Where do updates come from?** Only from this repository's [Releases](https://github.com/pratikbaraskar08-max/Galaxy-AI/releases); you can also upgrade in the app from About › Check for updates.
 
 More answers are in the [FAQ](docs/faq.en.md).
 
@@ -217,10 +217,10 @@ flowchart LR
 - **Docs**: all docs and a suggested reading order are in the [docs index](docs/README.en.md)
 - **Community**: join the [X group chat](https://x.com/i/chat/group_join/g2116926829198246025/48B52j5svL); to reach the author on WeChat, scan the QR code in the app under About › Contact the author (mention Mika in your request)
 - **Follow the author**: X [@wangzan101](https://x.com/wangzan101)
-- **Report a problem**: [open an issue](https://github.com/wangzan101/Mika/issues/new/choose); About › Send feedback in the app can attach diagnostics
+- **Report a problem**: [open an issue](https://github.com/pratikbaraskar08-max/Galaxy-AI/issues/new/choose); About › Send feedback in the app can attach diagnostics
 - **Contribute**: the easiest start is adding usage knowledge for an app or website (plain text, no code needed); code contributions are welcome too, see the [contributing guide](.github/CONTRIBUTING.md)
 
-<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star-card.en.dark.svg" /><img src="docs/media/readme/star-card.en.light.svg" width="640" alt="If Mika saves you time, give it a star — it helps more people find it." /></picture></a></p>
+<p align="center"><a href="https://github.com/pratikbaraskar08-max/Galaxy-AI"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star-card.en.dark.svg" /><img src="docs/media/readme/star-card.en.light.svg" width="640" alt="If Mika saves you time, give it a star — it helps more people find it." /></picture></a></p>
 
 ## Star History
 
@@ -235,7 +235,7 @@ flowchart LR
 
 Thanks to everyone who has helped build Mika:
 
-<a href="https://github.com/wangzan101/Mika/graphs/contributors">
+<a href="https://github.com/pratikbaraskar08-max/Galaxy-AI/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=wangzan101/Mika&max=100&columns=12" alt="Contributors" />
 </a>
 
