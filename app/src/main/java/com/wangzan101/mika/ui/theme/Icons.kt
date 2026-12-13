@@ -266,6 +266,8 @@ object MikaIcons {
     )
     /** 星:常用网站。 */
     val Star = stroke("star", "M12 4.5 l2.3 4.7 l5.2 0.8 l-3.8 3.6 l0.9 5.1 L12 16.3 l-4.6 2.4 l0.9 -5.1 L4.5 10 l5.2 -0.8 z")
+    /** 登出:从门框向外离开的箭头。 */
+    val LogOut = stroke("log-out", "M10 17 l5 -5 l-5 -5", "M15 12 H3", "M12 3 h6 a2 2 0 0 1 2 2 v14 a2 2 0 0 1 -2 2 h-6");
     /** 书签:下面一个 V 形缺口。 */
     val Bookmark = stroke("bookmark", "M7 4.5 h10 v15 l-5 -3.5 l-5 3.5 z")
     /** 显示器:电脑版网页。 */
