@@ -1081,6 +1081,10 @@ private fun MikaRoot(
                 conversationTitle = { ConversationStore.shared(context).title(it) },
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
+                onLogout = {
+                    accountPrefs.edit().putBoolean("guest_mode", false).apply()
+                    guestMode = false
+                },
                 onAbout = { openFromSidebar(Route.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,
