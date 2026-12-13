@@ -50,6 +50,37 @@ class HayperEmailOtpClientTest {
         assertEquals("email", org.json.JSONObject(request.body.readUtf8()).getString("type"))
     }
 
+
+    @Test fun refreshSessionRotatesTokensAndPreservesIdentity() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"access_token":"new-access","refresh_token":"new-refresh","user":{"id":"user-1","email":"test@example.com"}}""",
+            ),
+        )
+        val client = HayperEmailOtpClient(server.url("/").toString().removeSuffix("/"), "sb_publishable_test")
+        val previous = HayperEmailSession("old-access", "old-refresh", "user-1", "test@example.com")
+        val refreshed = client.refreshSession(previous)
+
+        assertEquals("new-access", refreshed.accessToken)
+        assertEquals("new-refresh", refreshed.refreshToken)
+        assertEquals("user-1", refreshed.userId)
+        val request = server.takeRequest()
+        assertEquals("/auth/v1/token?grant_type=refresh_token", request.path)
+        assertEquals("old-refresh", org.json.JSONObject(request.body.readUtf8()).getString("refresh_token"))
+    }
+
+    @Test fun refreshSessionRejectsChangedAccountIdentity() = runBlocking {
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"access_token":"new-access","refresh_token":"new-refresh","user":{"id":"other-user"}}""",
+            ),
+        )
+        val client = HayperEmailOtpClient(server.url("/").toString().removeSuffix("/"), "sb_publishable_test")
+        val previous = HayperEmailSession("old-access", "old-refresh", "user-1", "test@example.com")
+        val failure = runCatching { client.refreshSession(previous) }.exceptionOrNull()
+        assertTrue(failure is java.io.IOException)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsInvalidEmailBeforeNetworkCall() = runBlocking {
         val client = HayperEmailOtpClient(server.url("/").toString().removeSuffix("/"), "sb_publishable_test")
