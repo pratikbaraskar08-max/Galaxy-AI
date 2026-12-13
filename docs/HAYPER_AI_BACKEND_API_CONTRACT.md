@@ -18,6 +18,16 @@ The identity provider is intentionally not selected yet. Once selected, map its 
 
 Studio must use a separate app client and login audience. A public-app token must not authorize Studio routes. Admin role assignment is performed out-of-band or by an already-authorized administrator; users cannot self-promote.
 
+## Authentication routes
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/v1/auth/google` | Verify a Google ID token and issue a HAYPER session |
+| POST | `/v1/auth/refresh` | Rotate a refresh session and revoke the previous token |
+| POST | `/v1/auth/logout` | Revoke the current refresh session |
+
+Google token validation must happen on the server (signature, issuer, audience, expiry, and nonce where applicable). The backend must never trust an email string supplied by the client as proof of identity or admin status. Keep access tokens short-lived and refresh tokens revocable/rotated; never log raw tokens.
+
 ## Public HAYPER AI routes
 
 | Method | Route | Purpose |
