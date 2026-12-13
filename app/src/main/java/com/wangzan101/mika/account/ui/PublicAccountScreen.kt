@@ -94,7 +94,7 @@ fun PublicAccountScreen(
                         placeholder = { Text("you@gmail.com") },
                     )
                     if (codeSent) {
-                        OutlinedTextField(
+                        MikaTextField(
                             value = code,
                             onValueChange = { code = it.filter(Char::isDigit).take(6); message = null },
                             modifier = Modifier.fillMaxWidth(),
@@ -145,9 +145,12 @@ fun PublicAccountScreen(
                 }
             }
             Spacer(Modifier.height(18.dp))
-            OutlinedButton(onClick = onContinueAsGuest, modifier = Modifier.fillMaxWidth()) {
-                Text("Continue as guest")
-            }
+            MikaButton(
+                text = "Continue as guest",
+                onClick = onContinueAsGuest,
+                modifier = Modifier.fillMaxWidth(),
+                kind = ButtonKind.Secondary,
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 "You can use the app without creating an account. Guest data stays on this device.",
