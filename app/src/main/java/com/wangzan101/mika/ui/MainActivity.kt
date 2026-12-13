@@ -294,6 +294,12 @@ class MainActivity : ComponentActivity() {
                         onTeachOpened = { openTeach = false },
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
+                        onPublicLogout = {
+                            accountScope.launch { emailSessionStore.clear() }
+                            accountPrefs.edit().putBoolean("guest_mode", false).apply()
+                            guestMode = false
+                            emailSession = null
+                        },
                     )
                 }
             }
@@ -605,6 +611,7 @@ private fun MikaRoot(
     onTeachOpened: () -> Unit,
     requestedCallStandby: Boolean = false,
     onCallStandbyOpened: () -> Unit = {},
+    onPublicLogout: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
@@ -1126,12 +1133,7 @@ private fun MikaRoot(
                 conversationTitle = { ConversationStore.shared(context).title(it) },
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
-                onLogout = {
-                    accountScope.launch { emailSessionStore.clear() }
-                    accountPrefs.edit().putBoolean("guest_mode", false).apply()
-                    guestMode = false
-                    emailSession = null
-                },
+                onLogout = onPublicLogout,
                 onAbout = { openFromSidebar(Route.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,
