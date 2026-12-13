@@ -212,6 +212,18 @@ class MainActivity : ComponentActivity() {
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
         setContent {
+            // Public HAYPER AI guest entry is persisted locally until secure account auth is connected.
+            val accountPrefs = remember { getSharedPreferences("hayper_public_account", Context.MODE_PRIVATE) }
+            var guestMode by rememberSaveable { mutableStateOf(accountPrefs.getBoolean("guest_mode", false)) }
+            if (!guestMode) {
+                com.wangzan101.mika.account.ui.PublicAccountScreen(
+                    onContinueAsGuest = {
+                        accountPrefs.edit().putBoolean("guest_mode", true).apply()
+                        guestMode = true
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
@@ -239,6 +251,7 @@ class MainActivity : ComponentActivity() {
                         onCallStandbyOpened = { requestedCallStandby = false },
                     )
                 }
+            }
             }
         }
     }
