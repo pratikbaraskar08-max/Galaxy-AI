@@ -10,7 +10,10 @@ This document is a roadmap, not a claim that every integration is already implem
 1. **Unified AI Chat**
    - Keep the existing provider/model architecture and OpenRouter support.
    - Add a clear model picker, provider status, usage/cost visibility where provider APIs expose it, and graceful fallback/error messages.
-   - Support Hindi, Hinglish, and English prompts and responses.
+   - Multilingual-first experience: let users chat in any language supported by the selected model/provider, detect the input language where supported, and respond in the same language by default.
+   - Include major Indian languages (Hindi, Bengali, Telugu, Marathi, Tamil, Urdu, Gujarati, Kannada, Malayalam, Odia, Punjabi, Assamese, etc.) and major world languages (English, Spanish, French, Arabic, Chinese, Japanese, Korean, Portuguese, Russian, and others) in language selection where the provider supports them.
+   - Add translation between supported languages, language preference controls, and clear fallback messaging when a model or speech provider does not support a requested language.
+   - Voice Studio must show speech-to-text and text-to-speech language/voice availability separately; do not claim every language has equal voice quality or support.
 
 2. **Voice Studio**
    - Speech-to-text input and text-to-speech output.
