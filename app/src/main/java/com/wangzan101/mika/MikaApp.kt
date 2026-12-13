@@ -93,6 +93,11 @@ import kotlinx.coroutines.launch
 class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
     com.wangzan101.mika.settings.VoiceSettings.Owner {
+
+    override fun attachBaseContext(base: android.content.Context) {
+        AppLanguage.ensureDefaultEnglish(base)
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** 比页面长寿的作用域:页面销毁后仍要跑完的收尾(如通话转写写回)放这里。 */
