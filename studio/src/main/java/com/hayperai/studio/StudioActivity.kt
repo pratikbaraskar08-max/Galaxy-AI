@@ -70,7 +70,15 @@ private fun StudioScreen() {
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Image(\n                painter = painterResource(R.drawable.hayper_ai_logo_mark),\n                contentDescription = "HAYPER AI logo",\n                modifier = Modifier.size(76.dp),\n                contentScale = ContentScale.Fit\n            )\n            Spacer(Modifier.height(10.dp))\n            Text("HAYPER AI STUDIO", color = Purple, fontSize = 14.sp, fontWeight = FontWeight.Bold)\n            Spacer(Modifier.height(12.dp))
+            Image(
+                painter = painterResource(R.drawable.hayper_ai_logo_mark),
+                contentDescription = "HAYPER AI logo",
+                modifier = Modifier.size(76.dp),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(Modifier.height(10.dp))
+            Text("HAYPER AI STUDIO", color = Purple, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
             Text(if (session == null) "Owner sign in" else "Owner dashboard", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             Text("Private management app • server-verified access", color = Muted, fontSize = 13.sp)
