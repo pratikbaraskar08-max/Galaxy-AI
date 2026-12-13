@@ -1,0 +1,66 @@
+# HAYPER AI + Galaxy AI All-in-One Upgrade Plan
+
+## Goal
+Evolve this Android assistant into a modular all-in-one assistant while preserving the existing Mika/Galaxy AI capabilities and the user's working OpenRouter chat configuration.
+
+This document is a roadmap, not a claim that every integration is already implemented.
+
+## Product modules
+
+1. **Unified AI Chat**
+   - Keep the existing provider/model architecture and OpenRouter support.
+   - Add a clear model picker, provider status, usage/cost visibility where provider APIs expose it, and graceful fallback/error messages.
+   - Support Hindi, Hinglish, and English prompts and responses.
+
+2. **Voice Studio**
+   - Speech-to-text input and text-to-speech output.
+   - Configurable voice, language, playback speed, and hands-free conversation where supported.
+   - Optional realtime voice providers only after explicit API configuration and permission.
+
+3. **Vision and Image Studio**
+   - Attach camera/gallery images and ask questions about them using a vision-capable model.
+   - Image generation/editing through supported configured providers.
+   - Clearly distinguish unavailable provider capability from a completed action.
+
+4. **Web Search and Google connections**
+   - Keep built-in web browsing/search.
+   - Add optional, user-authorized Google OAuth integrations by service (Drive, Gmail, Calendar, Maps/YouTube where supported by official APIs).
+   - Request minimum scopes, show connected-account status, and allow disconnect/revoke.
+   - Never collect Google passwords or bypass Google's consent screens.
+
+5. **Phone Assistant**
+   - Preserve the existing Android phone-control flow and its system permission requirements.
+   - Keep sensitive actions behind confirmation: calls, messages, purchases, account changes, deletion, and other irreversible actions.
+   - Respect Android device-management policies; never bypass an administrator restriction.
+
+6. **Code Studio and Files**
+   - Preserve file tools and code execution where available.
+   - Add clear file permissions, previews, and export/share controls.
+
+7. **Video Studio**
+   - Provide a module entry point and provider adapter design for text-to-video, image-to-video, editing, and effects.
+   - Actual generation/editing requires compatible provider APIs, credentials, and often paid quotas; do not display a fake working state.
+
+## Engineering requirements
+- Inspect existing architecture before modifying production Kotlin/Compose code.
+- Implement features in small, testable slices behind capability flags.
+- Store API credentials using Android secure storage; never commit keys to Git.
+- Keep Google OAuth tokens and provider credentials out of logs.
+- Add unit/UI tests for settings, provider configuration, permissions, and error states.
+- Preserve existing package/install behavior unless a deliberate migration is tested.
+- Build a debug APK and run the available CI/unit tests after each implementation slice.
+
+## Delivery phases
+1. Audit current modules, model/provider interfaces, navigation, and build workflows.
+2. Improve unified model selection and Hindi/Hinglish assistant experience without breaking OpenRouter.
+3. Add voice and vision capability adapters and UI.
+4. Add official Google OAuth integrations one service at a time.
+5. Polish existing phone-control, files, web, and code workflows.
+6. Add video provider adapters only after provider choice and credentials are available.
+7. Run tests, build a new debug APK, and provide installation instructions.
+
+## Acceptance criteria
+- Existing OpenRouter chat still works after upgrade.
+- Each module reports whether it is ready, needs permission, needs an API key, or is unavailable.
+- No module claims success unless the underlying operation returns success.
+- Sensitive actions require user confirmation and Android/Google system permissions.
