@@ -2,6 +2,8 @@ name: Galaxy AI Dev APK
 
 # Build a dev APK from any branch on demand (Actions › Galaxy AI Dev APK › Run workflow).
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
