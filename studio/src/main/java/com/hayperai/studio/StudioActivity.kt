@@ -204,11 +204,14 @@ private fun StudioScreen() {
                         onClick = {
                             busy = true
                             scope.launch {
-                                status = runCatching { api.loadOverview(session!!); "Dashboard refreshed from the secure backend." }
-                                    .getOrElse { "Refresh failed: ${it.message}" }
-                                if (status.startsWith("Dashboard refreshed")) {
-                                    overview = runCatching { api.loadOverview(session!!) }.getOrNull() ?: overview
-                                }
+                                runCatching { api.loadOverview(session!!) }
+                                    .onSuccess {
+                                        overview = it
+                                        status = "Dashboard refreshed from the secure backend."
+                                    }
+                                    .onFailure {
+                                        status = "Refresh failed: ${it.message}"
+                                    }
                                 busy = false
                             }
                         }
