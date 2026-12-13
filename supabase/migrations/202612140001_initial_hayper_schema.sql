@@ -78,9 +78,8 @@ drop policy if exists "profile read own" on public.profiles;
 create policy "profile read own" on public.profiles for select to authenticated
   using (id = auth.uid());
 
-drop policy if exists "profile update own basic" on public.profiles;
-create policy "profile update own basic" on public.profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+-- No client UPDATE policy on profiles: plan_label and account status are
+-- server-managed until a column-safe profile update function is implemented.
 
 drop policy if exists "subscription read own" on public.subscriptions;
 create policy "subscription read own" on public.subscriptions for select to authenticated
