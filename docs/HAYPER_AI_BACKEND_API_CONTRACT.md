@@ -119,3 +119,14 @@ The server owns the canonical price and entitlement catalog. The client only dis
 - Add automated authorization tests proving one user cannot read another user's records and a public-app token cannot call Studio routes.
 - Add quota enforcement, abuse controls, service timeouts, retry policy, and provider cost ceilings.
 - The Studio UI must show a clear disconnected/error state until live backend data is actually available. Never render sample figures as real metrics.
+
+
+## Google / Gmail sign-in
+
+- Both Android clients can offer **Continue with Google** using Google's supported OpenID Connect / Credential Manager sign-in flow.
+- Google authentication proves identity; it does not automatically grant Studio administrator access.
+- The backend validates the Google ID token (issuer, audience, signature, expiry, and nonce where used) and maps the verified subject to an internal user.
+- HAYPER AI receives ordinary user access only. HAYPER AI STUDIO requires a separately assigned server-side admin role and step-up authentication.
+- Never make an account an admin merely because its email matches a client-side string. The owner account must be explicitly assigned through a secure backend bootstrap process.
+- Before enabling the live sign-in button, configure Google Cloud OAuth client IDs, Android package/signing SHA fingerprints, backend token validation, and the verified owner Gmail identity.
+- Never place a Google client secret or backend admin credential in either APK.
