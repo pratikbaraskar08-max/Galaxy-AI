@@ -34,7 +34,29 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
     Russian("ru", "ru-RU"),
     Indonesian("id", "id-ID"),
     Turkish("tr", "tr-TR"),
-    Vietnamese("vi", "vi-VN");
+    Vietnamese("vi", "vi-VN"),
+    Hindi("hi", "hi-IN"),
+    Bengali("bn", "bn-IN"),
+    Telugu("te", "te-IN"),
+    Marathi("mr", "mr-IN"),
+    Tamil("ta", "ta-IN"),
+    Urdu("ur", "ur-IN"),
+    Gujarati("gu", "gu-IN"),
+    Kannada("kn", "kn-IN"),
+    Malayalam("ml", "ml-IN"),
+    Odia("or", "or-IN"),
+    Punjabi("pa", "pa-IN"),
+    Assamese("as", "as-IN"),
+    Nepali("ne", "ne-NP"),
+    French("fr", "fr-FR"),
+    German("de", "de-DE"),
+    Italian("it", "it-IT"),
+    Dutch("nl", "nl-NL"),
+    Polish("pl", "pl-PL"),
+    Ukrainian("uk", "uk-UA"),
+    Hebrew("he", "he-IL"),
+    Thai("th", "th-TH"),
+    Swahili("sw", "sw-KE");
 
     /** 语言代码(不带文字体系和地区);跟随系统时为 null。 */
     val language: String? get() = tag?.let { Locale.forLanguageTag(it).language.let(::modernCode) }
