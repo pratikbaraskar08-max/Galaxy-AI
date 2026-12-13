@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
+import com.wangzan101.mika.HayperFeatureCatalog
 import com.wangzan101.mika.chat.DeleteBatch
 import com.wangzan101.mika.chat.Project
 import androidx.compose.foundation.layout.Arrangement
@@ -164,7 +165,7 @@ fun ChatDrawer(
             MikaLogo(28.dp, shape = SquircleShape)
             Spacer(Modifier.width(10.dp))
             // 系统字、中等字重:「Mika」只是署名,不抢下面的功能
-            Text("Mika", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+            Text(HayperFeatureCatalog.PRODUCT_NAME, style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
