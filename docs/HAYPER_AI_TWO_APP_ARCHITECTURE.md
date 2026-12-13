@@ -110,3 +110,17 @@ Payment activation is a separate release gate: integrate a supported payment pro
 ## Current implementation status
 
 This document records the approved product architecture. It does **not** mean that a second APK, shared production database, admin login, or live analytics backend already exists. Those require implementation, configuration, security review, and successful CI builds.
+
+## Owner-granted free access for selected people
+
+The owner must be able to choose specific people who can use HAYPER AI without purchasing a subscription. This is separate from the permanent owner/admin entitlement.
+
+- In HAYPER AI STUDIO, provide an **Access Management → Grant Free Access** workflow.
+- The owner can find or invite a person using their verified account identity (for example, account email or user ID); do not grant access based only on an unverified display name.
+- The owner can choose the grant scope: Free-plan access, full Pro entitlement, or selected Pro features. The owner can also choose a start date, an expiry date or permanent access, and optional usage limits.
+- A granted person can use the approved features without entering payment details or subscribing. Their account should show a clear label such as **Complimentary Pro** or **Owner-granted access**, not a paid subscription.
+- The owner can view every grant, its recipient, scope, start/expiry, usage, status, and grant reason; edit or revoke it at any time. Revocation must take effect through server-side entitlement checks.
+- Every grant, edit, extension, and revocation must require an authorized Studio admin session and be recorded in the immutable audit log with actor, recipient, timestamp, reason, previous value, and new value.
+- Support one-person grants and bulk grants only with an explicit recipient review/confirmation step. Prevent duplicate or accidental grants.
+- Complimentary access waives the HAYPER AI subscription charge only. It does not waive third-party provider charges, usage quotas, safety controls, or external permissions. Show limits before costly operations; do not silently incur costs.
+- Store grants as a dedicated backend record (for example, `access_grants`) with recipient user ID, grantor admin ID, entitlement scope, start/end timestamps, optional quotas, status, reason, and audit references. Backend authorization must calculate effective access from the admin role, active grants, and paid subscription state.
