@@ -11,11 +11,11 @@ import org.junit.Test
 
 /** 外观改了(设置页或任务里)界面当场跟着换,不靠重建界面。 */
 class FeatureFlagsThemeTest {
-    @Test fun defaultsToSystemAndUnknownFallsBack() {
+    @Test fun defaultsToLightAndUnknownFallsBack() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
+        assertEquals(ThemeMode.Light, FeatureFlags(prefs).themeMode())
         prefs.edit().putString("theme_mode", "Sepia").commit()
-        assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
+        assertEquals(ThemeMode.Light, FeatureFlags(prefs).themeMode())
     }
 
     @Test fun changesEmitCurrentThenEachChange() = runTest {
@@ -27,14 +27,14 @@ class FeatureFlagsThemeTest {
         runCurrent()
         SelfConfigImpl(flags).set("appearance", "light")
         job.join()
-        assertEquals(listOf(ThemeMode.System, ThemeMode.Dark, ThemeMode.Light), seen)
+        assertEquals(listOf(ThemeMode.Light, ThemeMode.Dark, ThemeMode.Light), seen)
     }
 
-    @Test fun accentDefaultsToBlueAndUnknownFallsBack() {
+    @Test fun accentDefaultsToPurpleAndUnknownFallsBack() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
+        assertEquals(ThemeAccent.Purple, FeatureFlags(prefs).themeAccent())
         prefs.edit().putString("theme_accent", "Neon").commit()
-        assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
+        assertEquals(ThemeAccent.Purple, FeatureFlags(prefs).themeAccent())
     }
 
     @Test fun accentChangesEmitCurrentThenEachChange() = runTest {
@@ -46,7 +46,7 @@ class FeatureFlagsThemeTest {
         runCurrent()
         SelfConfigImpl(flags).set("accent_color", "graphite")
         job.join()
-        assertEquals(listOf(ThemeAccent.Blue, ThemeAccent.Teal, ThemeAccent.Graphite), seen)
+        assertEquals(listOf(ThemeAccent.Purple, ThemeAccent.Teal, ThemeAccent.Graphite), seen)
     }
 
     @Test fun skinStartsEmptyWithReadableDefaults() {
