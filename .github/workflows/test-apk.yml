@@ -1,8 +1,10 @@
-name: Galaxy AI Dev APK
+name: HAYPER AI Dev APK
 
-# Build a dev APK from any branch on demand (Actions › Galaxy AI Dev APK › Run workflow).
+# Build a dev APK from any branch on demand (Actions › HAYPER AI Dev APK › Run workflow).
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -15,7 +17,7 @@ concurrency:
 
 jobs:
   apk:
-    name: Build and upload Galaxy AI Dev
+    name: Build and upload HAYPER AI Dev
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -39,13 +41,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/test-apk
-          task_apk_name="Galaxy-AI-Dev-${GITHUB_SHA::7}.apk"
+          task_apk_name="HAYPER-AI-Dev-${GITHUB_SHA::7}.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
           (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           {
-            printf '%s\n' '## Galaxy AI Dev test APK'
-            printf '%s\n' 'Download the Galaxy-AI-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.dev. It installs alongside the original app; configure its model and phone permissions separately.'
+            printf '%s\\n' '## HAYPER AI Dev test APK'
+            printf '%s\\n' 'Download the HAYPER-AI-Dev artifact below, unzip it, and install the APK.'
+            printf '%s\\n' 'Package: com.wangzan101.mika.dev. It installs alongside the original app; configure its model and phone permissions separately.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7
