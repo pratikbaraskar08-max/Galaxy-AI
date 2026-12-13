@@ -5,25 +5,34 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private val Purple = Color(0xFF8B43D6)
 private val Ink = Color(0xFF21172B)
@@ -35,78 +44,124 @@ class StudioActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Purple, background = Canvas)) {
-                StudioLoginScreen()
+                StudioScreen()
             }
         }
     }
 }
 
 @Composable
-private fun StudioLoginScreen() {
+private fun StudioScreen() {
+    val api = remember { StudioBackendClient() }
+    val scope = rememberCoroutineScope()
+    var email by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var session by remember { mutableStateOf<StudioSession?>(null) }
+    var overview by remember { mutableStateOf<String?>(null) }
+    var status by remember { mutableStateOf("Sign in with your owner email. Admin access is checked by the server.") }
+    var busy by remember { mutableStateOf(false) }
+
     Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
             Text("HAYPER AI STUDIO", color = Purple, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(14.dp))
-            Text("Owner sign in", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            Text(if (session == null) "Owner sign in" else "Owner dashboard", color = Ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text(
-                "Use your Google account to enter the private management app.",
-                color = Muted,
-                fontSize = 14.sp
-            )
-            Spacer(Modifier.height(24.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+            Text("Private management app • server-verified access", color = Muted, fontSize = 13.sp)
+            Spacer(Modifier.height(22.dp))
+
+            if (overview == null) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Google account", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Button(
-                        onClick = { },
-                        enabled = false,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Continue with Google")
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it },
+                            label = { Text("Owner email") },
+                            singleLine = true,
+                            enabled = session == null && !busy,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (session == null) {
+                            Button(
+                                enabled = !busy && email.contains("@"),
+                                onClick = {
+                                    busy = true
+                                    status = "Sending verification code…"
+                                    scope.launch {
+                                        status = runCatching { api.sendCode(email); "If email OTP is enabled, a verification code has been sent." }
+                                            .getOrElse { "Could not send code: ${it.message}" }
+                                        busy = false
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Send email code") }
+                            OutlinedTextField(
+                                value = code,
+                                onValueChange = { code = it.filter(Char::isDigit).take(6) },
+                                label = { Text("6-digit code") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                enabled = !busy && code.length == 6 && email.contains("@"),
+                                onClick = {
+                                    busy = true
+                                    status = "Verifying account and checking Studio role…"
+                                    scope.launch {
+                                        runCatching {
+                                            val signedIn = api.verifyCode(email, code)
+                                            val liveOverview = api.loadOverview(signedIn)
+                                            session = signedIn
+                                            overview = liveOverview
+                                            status = "Owner/admin access verified by backend."
+                                        }.onFailure {
+                                            status = it.message ?: "Sign-in failed."
+                                        }
+                                        busy = false
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("Verify & open Studio") }
+                        } else {
+                            Text("Signed in, but dashboard data is not available.", color = Muted)
+                        }
                     }
-                    Text(
-                        "Google sign-in is not active yet. It needs the Google OAuth configuration and secure backend token verification before it can safely sign you in.",
-                        color = Muted,
-                        fontSize = 12.sp
-                    )
                 }
-            }
-            Spacer(Modifier.height(18.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0E8FA)),
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            } else {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Backend: Connected", color = Ink, fontWeight = FontWeight.Bold)
-                    Text("Studio overview API is deployed with JWT verification and server-side owner/admin role checks.", color = Muted, fontSize = 12.sp)
-                    Text("Still required before dashboard access:", color = Muted, fontSize = 12.sp)
-                    Text("• Configure the separate Studio Google OAuth client", color = Muted, fontSize = 12.sp)
-                    Text("• Sign in once and verify the owner's Auth user ID", color = Muted, fontSize = 12.sp)
-                    Text("• Assign the owner role securely on the server", color = Muted, fontSize = 12.sp)
-                    Text("• Connect the signed-in session to the overview API", color = Muted, fontSize = 12.sp)
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Live backend overview", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(overview.orEmpty(), color = Ink, fontSize = 12.sp)
+                        Button(onClick = {
+                            session = null
+                            overview = null
+                            email = ""
+                            code = ""
+                            status = "Signed out. Sign in again to access Studio."
+                        }) { Text("Log out") }
+                    }
                 }
             }
-            Spacer(Modifier.height(18.dp))
+
+            Spacer(Modifier.height(16.dp))
+            Text(status, color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(16.dp))
             Text(
-                "No sample users, payments, or usage figures are shown as real data. Gmail sign-in alone does not grant admin access; the backend must verify the approved owner account and Studio admin role.",
+                "Security: OTP proves account ownership only. The server must separately approve the owner/admin role. No client-side email matching grants admin rights. Dashboard access fails closed when the backend rejects the role.",
                 color = Muted,
                 fontSize = 12.sp
             )
+            Spacer(Modifier.height(12.dp))
+            Text("Payments and owner bootstrap are not activated by this app.", color = Muted, fontSize = 12.sp)
         }
     }
 }
