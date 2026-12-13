@@ -30,7 +30,7 @@ data class AuthConfiguration(
     private fun hasGoogleWebClientId(): Boolean =
         googleWebClientId.endsWith(".apps.googleusercontent.com") &&
             googleWebClientId.substringBefore(".apps.googleusercontent.com").isNotBlank() &&
-            !googleWebClientId.any(Char::isWhitespace)
+            !googleWebClientId.any { it.isWhitespace() }
 }
 
 /**
