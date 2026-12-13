@@ -35,7 +35,7 @@ jobs:
         with:
           cache-provider: basic
       - name: Unit tests and independent test APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :studio:assembleDebug -PdevInstall --stacktrace
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :studio:testDebugUnitTest :studio:assembleDebug -PdevInstall --stacktrace
       - name: Prepare download
         shell: bash
         run: |
@@ -67,5 +67,7 @@ jobs:
           path: |
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
+            studio/build/test-results/testDebugUnitTest/
+            studio/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
           retention-days: 7
