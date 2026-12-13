@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 private val Purple = Color(0xFF8B43D6)
 private val Ink = Color(0xFF21172B)
@@ -50,6 +51,19 @@ class StudioActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary = Purple, background = Canvas)) {
                 StudioScreen()
             }
+        }
+    }
+}
+
+@Composable
+private fun StudioMetricCard(label: String, value: Int, modifier: Modifier = Modifier) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        modifier = modifier
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, color = Muted, fontSize = 11.sp)
+            Text(value.toString(), color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -145,21 +159,67 @@ private fun StudioScreen() {
                     }
                 }
             } else {
+                val payload = remember(overview) { runCatching { JSONObject(overview.orEmpty()) }.getOrNull() }
+                val metrics = payload?.optJSONObject("overview")
+                Text("Live overview", color = Ink, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                Text("Server-verified account and usage metrics", color = Muted, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    StudioMetricCard("Total users", metrics?.optInt("total_users", 0) ?: 0, Modifier.weight(1f))
+                    StudioMetricCard("Subscriptions", metrics?.optInt("total_subscriptions", 0) ?: 0, Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    StudioMetricCard("Usage · 24h", metrics?.optInt("usage_events_last_24h", 0) ?: 0, Modifier.weight(1f))
+                    StudioMetricCard("Unsuccessful · 24h", metrics?.optInt("unsuccessful_usage_events_last_24h", 0) ?: 0, Modifier.weight(1f))
+                }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Live backend overview", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text(overview.orEmpty(), color = Ink, fontSize = 12.sp)
-                        Button(onClick = {
-                            session = null
-                            overview = null
-                            email = ""
-                            code = ""
-                            status = "Signed out. Sign in again to access Studio."
-                        }) { Text("Log out") }
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Recent admin activity", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        val events = payload?.optJSONArray("recent_audit_events")
+                        if (events == null || events.length() == 0) {
+                            Text("No recent audit events.", color = Muted, fontSize = 12.sp)
+                        } else {
+                            for (index in 0 until events.length()) {
+                                val event = events.optJSONObject(index) ?: continue
+                                Text(event.optString("action", "Admin event"), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text("${event.optString("outcome", "Recorded")} • ${event.optString("created_at", "")}", color = Muted, fontSize = 11.sp)
+                            }
+                        }
                     }
+                }
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Privacy & security", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(payload?.optString("privacy").orEmpty(), color = Muted, fontSize = 12.sp)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        enabled = !busy && session != null,
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                status = runCatching { api.loadOverview(session!!); "Dashboard refreshed from the secure backend." }
+                                    .getOrElse { "Refresh failed: ${it.message}" }
+                                if (status.startsWith("Dashboard refreshed")) {
+                                    overview = runCatching { api.loadOverview(session!!) }.getOrNull() ?: overview
+                                }
+                                busy = false
+                            }
+                        }
+                    ) { Text(if (busy) "Refreshing…" else "Refresh") }
+                    Button(onClick = {
+                        session = null
+                        overview = null
+                        email = ""
+                        code = ""
+                        status = "Signed out. Sign in again to access Studio."
+                    }) { Text("Log out") }
                 }
             }
 
