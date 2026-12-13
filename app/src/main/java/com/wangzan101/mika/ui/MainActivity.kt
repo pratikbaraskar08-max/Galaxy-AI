@@ -46,6 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.lifecycleScope
+import com.wangzan101.mika.account.HayperEmailSession
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
@@ -215,12 +216,14 @@ class MainActivity : ComponentActivity() {
             // Public HAYPER AI guest entry is persisted locally until secure account auth is connected.
             val accountPrefs = remember { getSharedPreferences("hayper_public_account", Context.MODE_PRIVATE) }
             var guestMode by rememberSaveable { mutableStateOf(accountPrefs.getBoolean("guest_mode", false)) }
-            if (!guestMode) {
+            var emailSession by remember { mutableStateOf<HayperEmailSession?>(null) }
+            if (!guestMode && emailSession == null) {
                 com.wangzan101.mika.account.ui.PublicAccountScreen(
                     onContinueAsGuest = {
                         accountPrefs.edit().putBoolean("guest_mode", true).apply()
                         guestMode = true
                     },
+                    onAuthenticated = { session -> emailSession = session },
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
@@ -1084,6 +1087,7 @@ private fun MikaRoot(
                 onLogout = {
                     accountPrefs.edit().putBoolean("guest_mode", false).apply()
                     guestMode = false
+                    emailSession = null
                 },
                 onAbout = { openFromSidebar(Route.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
