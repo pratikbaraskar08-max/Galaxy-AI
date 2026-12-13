@@ -1,6 +1,7 @@
 name: HAYPER AI
 
 # Build a dev APK from any branch on demand (Actions › HAYPER AI › Run workflow).
+# Keep this workflow independently rerunnable when a runner becomes stale.
 on:
   push:
     branches: [main]
