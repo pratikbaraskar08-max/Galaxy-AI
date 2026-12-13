@@ -149,6 +149,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation("org.json:json:20240303")
     // 沙箱路径契约(core 的 testFixtures):AndroidSandbox 在 JVM 与真机上都跑同一套
     testImplementation(testFixtures(project(":core")))
     androidTestImplementation(testFixtures(project(":core")))
@@ -205,8 +206,7 @@ val signReleaseApks by tasks.registering {
         }
     }
 }
-tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(signReleaseApks) }
-
+ 
 // LicensesTest 读仓库的 licenses/THIRD_PARTY_NOTICES.md:让它参与测试的增量判断
 tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("licenses/THIRD_PARTY_NOTICES.md")).withPropertyName("thirdPartyNotices")
