@@ -79,7 +79,8 @@ class AndroidPhoneData(
             access == Access.Location || access == Access.MediaImages -> shell.ensureAnyPermission(shell.permissionsOf(access))
             access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
             access == Access.MediaFiles -> shell.hasAllFilesAccess()
-            access == Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
+            access == Access.SmsWrite || access == Access.SettingsSecureWrite -> shell.ensure(access) || shell.hasCommandRunner()
+            access == Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess() || shell.hasCommandRunner()
             else -> shell.ensure(access)
         }
         if (!granted) {
@@ -156,7 +157,8 @@ class AndroidPhoneData(
             Access.Location, Access.MediaImages -> shell.permissionsOf(a).any(shell::has)
             Access.Usage -> shell.hasUsageAccess() && shell.permissionsOf(a).all(shell::has)
             Access.MediaFiles -> shell.hasAllFilesAccess()
-            Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
+            Access.SmsWrite, Access.SettingsSecureWrite -> shell.permissionsOf(a).all(shell::has) || shell.hasCommandRunner()
+            Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess() || shell.hasCommandRunner()
             else -> shell.permissionsOf(a).all(shell::has)
         }
     }
