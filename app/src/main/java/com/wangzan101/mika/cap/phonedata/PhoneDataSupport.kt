@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Process
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
 import com.wangzan101.mika.shell.IMikaShell
 import com.wangzan101.mika.core.device.shell.PermissionCommands
@@ -81,6 +82,7 @@ internal class ShellBroker(
     val helper: () -> IMikaShell?,
 ) {
     private val runner get() = runCatching { runnerOf() }.getOrNull()
+    val user: Int = Process.myUid() / 100_000
 
     /** 跑一条 shell 命令;返回 (退出码, 输出)。没有能用的助手为 null。 */
     suspend fun run(command: String): Pair<Int?, String>? {
