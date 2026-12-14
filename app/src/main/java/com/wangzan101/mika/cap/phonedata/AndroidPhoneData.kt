@@ -67,6 +67,7 @@ class AndroidPhoneData(
         "image" -> Access.MediaImages
         "video" -> Access.MediaVideo
         "audio" -> Access.MediaAudio
+        "file" -> Access.MediaFiles
         else -> Access.MediaAll
     }
 
@@ -77,6 +78,7 @@ class AndroidPhoneData(
             healthPermissions != null -> healthPermissions.isNotEmpty() && shell.ensurePermissions(healthPermissions)
             access == Access.Location -> shell.ensureAnyPermission(shell.permissionsOf(access))
             access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
+            access == Access.MediaFiles -> shell.hasAllFilesAccess()
             else -> shell.ensure(access)
         }
         if (!granted) {
@@ -151,6 +153,8 @@ class AndroidPhoneData(
     fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a ->
         a.name to when (a) {
             Access.Location -> shell.permissionsOf(a).any(shell::has)
+            Access.Usage -> shell.hasUsageAccess() && shell.permissionsOf(a).all(shell::has)
+            Access.MediaFiles -> shell.hasAllFilesAccess()
             else -> shell.permissionsOf(a).all(shell::has)
         }
     }
