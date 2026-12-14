@@ -56,6 +56,10 @@ fun FeatureScreen(
         return
     }
     val feature = FeatureCatalog.find(featureId)
+    if (featureId == "settings") {
+        SettingsScreen(onBack = onBack)
+        return
+    }
     if (featureId == "ai-agent") {
         AgentWorkspace(getAccessToken = getAccessToken, onBack = onBack)
         return
