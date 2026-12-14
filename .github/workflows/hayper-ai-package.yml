@@ -1,0 +1,53 @@
+name: HAYPER AI standalone package
+
+on:
+  push:
+    branches: [hayper-ai-separate-app]
+    paths:
+      - "HAYPER-AI/**"
+      - ".github/workflows/hayper-ai-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create standalone source ZIP
+        run: |
+          cd HAYPER-AI
+          zip -qr ../HAYPER-AI-source.zip . -x "**/.gradle/**" "**/build/**" "**/.idea/**"
+
+      - name: Upload standalone source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAYPER-AI-source-ZIP
+          path: HAYPER-AI-source.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build HAYPER AI debug APK
+        working-directory: HAYPER-AI
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload HAYPER AI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAYPER-AI-debug-APK
+          path: HAYPER-AI/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
