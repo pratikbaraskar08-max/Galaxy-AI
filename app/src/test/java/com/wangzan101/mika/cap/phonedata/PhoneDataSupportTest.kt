@@ -80,4 +80,28 @@ class PhoneDataSupportTest {
             assertEquals("2026-06-01", calendarTime(ms, allDay = true))
         }
     }
+    /** A foreground location lookup accepts coarse OR fine access, not background location. */
+    @Test fun locationGateAcceptsEitherForegroundPermission() {
+        val granted = setOf("coarse")
+        assertTrue(anyPermissionGranted(listOf("fine", "coarse"), granted::contains))
+        assertTrue(!allPermissionsGranted(listOf("fine", "coarse"), granted::contains))
+    }
+
+    /** Each sensitive data operation has its own least-privilege permission group. */
+    @Test fun phoneDataAccessGroupsDoNotMixReadAndWritePermissions() {
+        assertEquals(listOf(android.Manifest.permission.READ_SMS), Access.SmsRead.permissions)
+        assertEquals(listOf(android.Manifest.permission.SEND_SMS), Access.SmsSend.permissions)
+        assertEquals(listOf(android.Manifest.permission.READ_CALL_LOG), Access.CallLogRead.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_CALL_LOG), Access.CallLogWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.READ_CONTACTS), Access.ContactsRead.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_CONTACTS), Access.ContactsWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.READ_CALENDAR), Access.CalendarRead.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_CALENDAR), Access.CalendarWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), Access.Location.permissions)
+        assertEquals(listOf("android.permission.WRITE_SMS"), Access.SmsWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_SETTINGS), Access.SettingsSystemWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_SECURE_SETTINGS), Access.SettingsSecureWrite.permissions)
+        assertTrue(anyPermissionGranted(listOf("image.full", "image.selected")) { it == "image.selected" })
+    }
+
 }

@@ -30,7 +30,7 @@ class PhoneDataGrantTest {
         // 读存储占用、使用时长也要看得见别的应用
         assertEquals(listOf(GET_INSTALLED_APPS), Access.Usage.applicablePermissions { true })
         // 原版权限不受影响
-        assertEquals(Access.Contacts.permissions, Access.Contacts.applicablePermissions { false })
+        assertEquals(Access.ContactsRead.permissions, Access.ContactsRead.applicablePermissions { false })
     }
 
     @Test fun phoneDataAccessFailsClosedWhenAnyRequiredPermissionIsMissing() {

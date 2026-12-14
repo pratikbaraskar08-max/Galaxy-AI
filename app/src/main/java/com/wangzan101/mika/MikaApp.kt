@@ -780,6 +780,15 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         AppLanguage.ensureDefaultEnglish(this)
         // 冷启动度量:主线程上每一步的耗时,走完记进诊断信息(见 StartupTimer)
         val t = com.wangzan101.mika.diag.StartupTimer()
+        // Optional integrations must never prevent the launcher UI from opening.
+        // Record failures for diagnosis and continue with the affected feature unavailable.
+        fun safeStartupStep(name: String, block: () -> Unit) {
+            try {
+                t.step(name, block)
+            } catch (error: Exception) {
+                MikaLog.e("MikaStartup", "startup step failed: $name; continuing", error)
+            }
+        }
         // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩
         t.step("log init") { MikaLog.init(filesDir) }
         t.step("crash guard") { com.wangzan101.mika.diag.CrashGuard.install(this) }
@@ -828,7 +837,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // core 的任务失败、停止原因按失败码取当前语言的文案
         com.wangzan101.mika.core.agent.FailureTexts.localized = { com.wangzan101.mika.task.failureText(it) }
         com.wangzan101.mika.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
-        t.step("teach recover") {
+        safeStartupStep("teach recover") {
             teach = TeachRuntime(this, taskState)
             teach.recover()
         }
@@ -838,20 +847,20 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 但运行环境准备和没结束的运行的善后先不做,免得刚退出就冒出一条通知;用户下次打开 Mika 时补上(见 [resumeAfterQuit])。
         val quit = flags.quitRequested()
         // 设置 › 网络代理:Mika 自己的连接从第一个请求起就按它走;SOCKS 代理的账号密码经全进程的认证器给
-        t.step("net proxy") {
+        safeStartupStep("net proxy") {
             com.wangzan101.mika.settings.NetProxyStore.get(this)
             com.wangzan101.mika.core.net.NetProxy.shared.installSocksAuth()
         }
         // 内置浏览器:设了代理才给 WebView 设上(读设置要解密,放到后台;没设代理不为此加载 WebView)
         scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.cap.web.WebProxy.apply(this@MikaApp) } }
-        t.step("capsule") { capsule.start() }
+        safeStartupStep("capsule") { capsule.start() }
         // 内置助手的真实现,并开始看着助手(Mika 进程起来后,还活着的助手会自己交接 Binder)
-        t.step("shell manager") { phone.shellManager.start() }
+        safeStartupStep("shell manager") { phone.shellManager.start() }
         // 连接一可用就补上默认打开的几项能力
-        t.step("phone recovery") { phone.recovery.start() }
+        safeStartupStep("phone recovery") { phone.recovery.start() }
         // 手机数据权限不再因助手连接而自动授予;必须由用户明确开启对应数据类别。
         // 告诉内置助手:Mika 被杀后要不要把它拉起来(胶囊一直显示或有任务在跑时才要;退出期间都不要)
-        t.step("restore wish") {
+        safeStartupStep("restore wish") {
             com.wangzan101.mika.cap.phone.setup.RestoreWishSync(
                 phone.hub, flags.capsuleModeChanges(), taskState.busy, phone.recoverySettings.consent,
                 phone.recovery.accessibility,
@@ -862,20 +871,20 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 上次异常退出时留下的改动(App 被静音)在这里恢复
         scope.launch { taskRecovery.recover() }
         // 上次进程被杀时没结束的运行:现在就标为中断并告知,不等任务服务起来
-        if (!quit) t.step("run recovery") { runRecovery.recover() }.let { if (it.isNotEmpty()) MikaLog.w("MikaTask", "${it.size} runs interrupted by process restart") }
+        if (!quit) safeStartupStep("run recovery") { runRecovery.recover().let { if (it.isNotEmpty()) MikaLog.w("MikaTask", "${it.size} runs interrupted by process restart") } }
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
         // 短时间里连着崩:先不自动拉起渠道和主动能力(它们常是被拉起后又崩的那一环);用户亲手打开 Mika 时再补上(见 [resumeSkippedAutoStart])
         if (com.wangzan101.mika.diag.CrashGuard.crashLoop) skippedAutoStart = true
         else {
-            t.step("channels") { channels.ensureRunning() }
-            if (flags.proactive()) t.step("proactive") { proactive.start(paused = quit) }
+            safeStartupStep("channels") { channels.ensureRunning() }
+            if (flags.proactive()) safeStartupStep("proactive") { proactive.start(paused = quit) }
         }
         // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
         if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
         if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
-        if (!quit) t.step("auto archive") { autoArchiveNow() }
+        if (!quit) safeStartupStep("auto archive") { autoArchiveNow() }
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { MikaLog.w("MikaMcp", "cannot write USB script", it) } }
         // 上次导出写到一半被杀留下的空壳条目
@@ -900,7 +909,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 更新已经装上后,关于页下好的安装包
         scope.launch(Dispatchers.IO) { runCatching { apkUpdater.dropInstalled() } }
         // 运行环境没准备好(首次启动、Mika 升级后)就在后台准备,不联网、对用户不可见
-        if (!quit) t.step("runtime preparer") { RuntimePreparer.ensure(this) }
+        if (!quit) safeStartupStep("runtime preparer") { RuntimePreparer.ensure(this) }
         // 导入的技能的文件跟打包的脚本一起同步进沙箱
         SkillsSync.imported = { memory.skills().importedFiles() }
         // 沙箱就绪(启动时已就绪,或刚装好)就把技能目录核对一次:App 更新带来的脚本马上能用

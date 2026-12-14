@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">Данные телефона</string>
+    <string name="phone_data_needs_helper">Автоматический доступ отключён: включайте в настройках Android только те разрешения на данные телефона, которые вам действительно нужны.</string>
     <string name="phone_data_access_sms">SMS</string>
     <string name="phone_data_access_calllog">Журнал звонков</string>
     <string name="phone_data_access_contacts">Контакты</string>

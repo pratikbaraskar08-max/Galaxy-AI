@@ -15,20 +15,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaTextField
+import kotlinx.coroutines.launch
 
 private val HayperPurple = Color(0xFF6750A4)
 private val HayperInk = Color(0xFF24212B)
@@ -49,6 +56,42 @@ fun HayperHomeScreen(
     onOpenPlans: () -> Unit,
 ) {
     var prompt by rememberSaveable { mutableStateOf("") }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val navigationItems = listOf(
+        "Home" to { },
+        "AI Chat" to onOpenChat,
+        "Web Search" to onOpenWebSearch,
+        "Code Studio" to onOpenCode,
+        "Video Motion" to onOpenVideo,
+        "Image Studio" to onOpenImages,
+        "Voice Studio" to onOpenVoice,
+        "My Files" to onOpenFiles,
+        "Settings & Connections" to onOpenSettings,
+    )
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 22.dp)) {
+                    Text("HAYPER AI", color = HayperPurple, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(18.dp))
+                    navigationItems.forEach { (label, action) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                scope.launch {
+                                    drawerState.close()
+                                    action()
+                                }
+                            }.padding(horizontal = 12.dp, vertical = 15.dp),
+                        ) {
+                            Text(label, color = HayperInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        },
+    ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -56,7 +99,35 @@ fun HayperHomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 26.dp),
     ) {
-        Text("HAYPER AI", color = HayperPurple, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                "☰",
+                modifier = Modifier.clickable { scope.launch { drawerState.open() } }.padding(4.dp),
+                color = HayperPurple,
+                fontSize = 22.sp,
+            )
+            Text(
+                "HAYPER AI",
+                color = HayperPurple,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                "Workspace preview",
+                modifier = Modifier
+                    .background(Color.White, RoundedCornerShape(50.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                color = HayperMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
         Spacer(Modifier.height(28.dp))
         Text("What will you create today?", color = HayperInk, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
@@ -99,8 +170,17 @@ fun HayperHomeScreen(
             }
         }
 
+        Spacer(Modifier.height(18.dp))
+        Text("Try a prompt", color = HayperInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(9.dp))
+        PromptSuggestion("Explain a difficult topic simply", onClick = { prompt = "Explain a difficult topic simply, with clear examples." })
+        PromptSuggestion("Research an idea and summarize sources", onClick = { prompt = "Research this idea and give me a concise, source-aware summary: " })
+        PromptSuggestion("Help me build an app feature", onClick = { prompt = "Help me design and implement an app feature. First clarify the requirements." })
+
         Spacer(Modifier.height(24.dp))
-        Text("Your workspace", color = HayperInk, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text("Workspace preview", color = HayperInk, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(5.dp))
+        Text("Choose a studio to continue your work.", color = HayperMuted, fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         FeatureRow("Web Search", "Research the web and explore sources", onOpenWebSearch)
         FeatureRow("Code Studio", "Build, explain and review code", onOpenCode)
@@ -117,6 +197,24 @@ fun HayperHomeScreen(
         Spacer(Modifier.height(24.dp))
         Text("Provider note: AI generation, live search and media tools need their supported provider or model to be connected.", color = HayperMuted, fontSize = 12.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(12.dp))
+    }
+    }
+}
+
+@Composable
+private fun PromptSuggestion(text: String, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 13.dp),
+            color = HayperInk,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 

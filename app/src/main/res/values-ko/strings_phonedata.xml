@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">휴대폰 데이터</string>
+    <string name="phone_data_needs_helper">자동으로 접근 권한을 부여하지 않습니다. Android 설정에서 필요한 휴대전화 데이터 권한만 사용 설정하세요.</string>
     <string name="phone_data_access_sms">문자</string>
     <string name="phone_data_access_calllog">통화 기록</string>
     <string name="phone_data_access_contacts">연락처</string>

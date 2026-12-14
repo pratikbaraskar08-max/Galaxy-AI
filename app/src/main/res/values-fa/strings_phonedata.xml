@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">داده‌های گوشی</string>
+    <string name="phone_data_needs_helper">دسترسی خودکار فعال نیست: فقط مجوزهای دادهٔ تلفنی را که نیاز دارید در تنظیمات Android فعال کنید.</string>
     <string name="phone_data_access_sms">پیامک</string>
     <string name="phone_data_access_calllog">گزارش تماس</string>
     <string name="phone_data_access_contacts">مخاطبین</string>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">بيانات الهاتف</string>
+    <string name="phone_data_needs_helper">أذونات بيانات الهاتف غير مفعّلة تلقائيًا. فعّل فقط الأذونات التي تحتاج إليها من إعدادات Android.</string>
     <string name="phone_data_access_sms">الرسائل القصيرة</string>
     <string name="phone_data_access_calllog">سجل المكالمات</string>
     <string name="phone_data_access_contacts">جهات الاتصال</string>

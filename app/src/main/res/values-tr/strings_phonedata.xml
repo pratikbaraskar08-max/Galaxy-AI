@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">Telefon verileri</string>
+    <string name="phone_data_needs_helper">Otomatik erişim yok: Android ayarlarında yalnızca gerçekten ihtiyaç duyduğunuz telefon verisi izinlerini etkinleştirin.</string>
     <string name="phone_data_access_sms">SMS</string>
     <string name="phone_data_access_calllog">Arama kaydı</string>
     <string name="phone_data_access_contacts">Kişiler</string>

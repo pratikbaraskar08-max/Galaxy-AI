@@ -1,9 +1,11 @@
 package com.wangzan101.mika.cap.phonedata
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Environment
 import android.os.Process
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
 import com.wangzan101.mika.shell.IMikaShell
@@ -30,21 +32,30 @@ import java.time.format.DateTimeFormatter
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
 internal enum class Access(val permissions: List<String>, val vendorPermissions: List<String> = emptyList()) {
-    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS)),
-    CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
-    Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
-    Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
-    Media(
-        if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO")
-        else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-    ),
-    Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)),
+    SmsRead(listOf(Manifest.permission.READ_SMS)),
+    SmsSend(listOf(Manifest.permission.SEND_SMS)),
+    SmsWrite(listOf("android.permission.WRITE_SMS")),
+    CallLogRead(listOf(Manifest.permission.READ_CALL_LOG)),
+    CallLogWrite(listOf(Manifest.permission.WRITE_CALL_LOG)),
+    ContactsRead(listOf(Manifest.permission.READ_CONTACTS)),
+    ContactsWrite(listOf(Manifest.permission.WRITE_CONTACTS)),
+    CalendarRead(listOf(Manifest.permission.READ_CALENDAR)),
+    CalendarWrite(listOf(Manifest.permission.WRITE_CALENDAR)),
+    MediaImages(if (Build.VERSION.SDK_INT >= 34) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED") else if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaVideo(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_VIDEO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaAudio(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaAll(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaFiles(if (Build.VERSION.SDK_INT >= 30) listOf("android.permission.MANAGE_EXTERNAL_STORAGE") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)),
     Usage(emptyList(), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
-    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
-    Health(HealthData.permissions),
+    SettingsRead(emptyList()),
+    SettingsSystemWrite(listOf(Manifest.permission.WRITE_SETTINGS)),
+    SettingsSecureWrite(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
+    HealthRead(HealthData.readPermissions),
+    HealthWrite(HealthData.writePermissions),
     None(emptyList());
 }
 
@@ -59,6 +70,10 @@ internal fun Access.applicablePermissions(defined: (String) -> Boolean): List<St
 internal fun allPermissionsGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
     permissions.all(has)
 
+/** A location fix needs either coarse or fine access; background access is not needed for a foreground lookup. */
+internal fun anyPermissionGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
+    permissions.any(has)
+
 /**
  * 已装应用列表只看得到 Mika 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
  * 抛 SecurityException,交给补授权重试,仍不行工具报 permission_missing,不把只有自己的列表当结果。
@@ -72,8 +87,7 @@ internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: 
 }
 
 /**
- * 经内置助手(shell)跑命令、替 Mika 授权限。助手不在、命令失败时什么也不改,调用方照常往下走:
- * 拿不到权限的读写会抛 SecurityException,工具如实报 permission_missing,原来经界面的路照样能用。
+ * 经内置助手(shell)运行设备命令,不代用户授予权限。权限必须由 Android 本身确认已授予;缺失时拒绝访问。
  */
 internal class ShellBroker(
     private val context: Context,
@@ -102,6 +116,19 @@ internal class ShellBroker(
 
     fun has(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
+    /** A connected Shizuku/wireless shell is an explicit user-enabled path for privileged commands. */
+    fun hasCommandRunner(): Boolean = runner != null
+
+    /** Usage access is a special AppOps grant, not a normal runtime permission. */
+    fun hasWriteSettingsAccess(): Boolean = android.provider.Settings.System.canWrite(context)
+
+    fun hasAllFilesAccess(): Boolean = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(Manifest.permission.READ_EXTERNAL_STORAGE)
+
+    fun hasUsageAccess(): Boolean = runCatching {
+        val appOps = context.getSystemService(AppOpsManager::class.java)
+        appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
+
     /** 系统里有没有定义这项权限(厂商另加的权限只在它们的系统上有)。 */
     private fun defined(permission: String) = definedPermissions.getOrPut(permission) {
         runCatching { context.packageManager.getPermissionInfo(permission, 0) }.isSuccess
@@ -111,7 +138,13 @@ internal class ShellBroker(
     fun permissionsOf(access: Access) = access.applicablePermissions(::defined)
 
     /** 只检查权限，不通过 Shell/助手代用户授予权限。缺少权限时调用方必须拒绝该数据访问。 */
-    suspend fun ensure(access: Access): Boolean = allPermissionsGranted(permissionsOf(access), ::has)
+    suspend fun ensure(access: Access): Boolean = ensurePermissions(permissionsOf(access))
+
+    /** Checks only the permissions required by this exact operation; never grants them. */
+    suspend fun ensurePermissions(permissions: List<String>): Boolean = allPermissionsGranted(permissions, ::has)
+
+    /** Some operations (foreground location) accept any one permission in a set. */
+    suspend fun ensureAnyPermission(permissions: List<String>): Boolean = anyPermissionGranted(permissions, ::has)
 
     private companion object {
         val definedPermissions = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
