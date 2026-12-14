@@ -179,8 +179,23 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
                             Text(step.detail, color = Color(0xFF777386))
                         }
                         if (result.approvalsRequired.isNotEmpty()) {
-                            Text("Your approval will be needed for:", fontWeight = FontWeight.Bold)
+                            Text("Approval required before these actions:", fontWeight = FontWeight.Bold)
                             result.approvalsRequired.forEach { Text("• $it") }
+                        }
+                        if (result.proposedActions.isNotEmpty()) {
+                            Text("Proposed actions (not executed)", fontWeight = FontWeight.Bold)
+                            result.proposedActions.forEach { action ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(action.title, fontWeight = FontWeight.SemiBold)
+                                        Text(action.reason, color = Color(0xFF777386), fontSize = 13.sp)
+                                        Text("Risk: ${action.riskLevel.uppercase()} • Approval gate required", color = Color(0xFF7652B5), fontSize = 12.sp)
+                                    }
+                                }
+                            }
                         }
                         if (result.note.isNotBlank()) Text(result.note, color = Color(0xFF7652B5), fontSize = 12.sp)
                         Text(
