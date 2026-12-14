@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.os.Process
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
 import com.wangzan101.mika.shell.IMikaShell
 import com.wangzan101.mika.core.device.shell.PermissionCommands
@@ -26,25 +25,24 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * 一组数据要的运行时权限和权限操作(appops);内置助手(shell)替 Mika 授。
+ * 每组数据需要的 Android 运行时权限。权限必须由用户在系统设置中明确授予；本类只检查，不代授。
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
-internal enum class Access(val permissions: List<String>, val appOps: List<String> = emptyList(), val vendorPermissions: List<String> = emptyList()) {
-    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS), listOf("WRITE_SMS")),
+internal enum class Access(val permissions: List<String>, val vendorPermissions: List<String> = emptyList()) {
+    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS)),
     CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
     Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
     Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
     Media(
         if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO")
         else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-        listOf("MANAGE_EXTERNAL_STORAGE"),
     ),
     Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)),
-    Usage(emptyList(), listOf("GET_USAGE_STATS"), APP_LIST_PERMISSIONS),
+    Usage(emptyList(), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
-    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS), listOf("WRITE_SETTINGS")),
+    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
     Health(HealthData.permissions),
     None(emptyList());
 }
@@ -59,15 +57,6 @@ internal fun Access.applicablePermissions(defined: (String) -> Boolean): List<St
 /** Fail-closed gate: every required permission must already be granted by Android. */
 internal fun allPermissionsGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
     permissions.all(has)
-
-/**
- * 要跑的授权命令:缺的运行时权限各一条 `pm grant`;权限操作没设过,或 [recheck](调用方刚碰到 SecurityException,
- * 「设过了」的记录可能已过时:用户或系统又关掉了)时各一条 `appops set`。都不缺为空。
- */
-internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps: List<String>, opsApplied: Boolean, recheck: Boolean): List<String> {
-    val ops = if (appOps.isNotEmpty() && (recheck || !opsApplied)) appOps else emptyList()
-    return missing.map { "pm grant --user $user $pkg $it" } + ops.map { "appops set --user $user $pkg $it allow" }
-}
 
 /**
  * 已装应用列表只看得到 Mika 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
@@ -91,8 +80,6 @@ internal class ShellBroker(
     /** 内置助手的 Binder(连着时);录系统声音、读剪贴板用。 */
     val helper: () -> IMikaShell?,
 ) {
-    private val pkg = context.packageName
-    val user = Process.myUid() / 100_000
     private val runner get() = runCatching { runnerOf() }.getOrNull()
 
     /** 跑一条 shell 命令;返回 (退出码, 输出)。没有能用的助手为 null。 */
@@ -125,7 +112,6 @@ internal class ShellBroker(
     suspend fun ensure(access: Access): Boolean = allPermissionsGranted(permissionsOf(access), ::has)
 
     private companion object {
-        val opsApplied = java.util.Collections.synchronizedSet(mutableSetOf<Access>())
         val definedPermissions = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     }
 }
