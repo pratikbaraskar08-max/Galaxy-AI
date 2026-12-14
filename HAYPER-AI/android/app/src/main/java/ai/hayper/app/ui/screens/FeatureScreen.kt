@@ -4,27 +4,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,7 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.hayper.app.data.FeatureCatalog
+import ai.hayper.app.data.HayperAgentApi
+import ai.hayper.app.data.HayperAgentPlan
 import ai.hayper.app.ui.screens.ChatScreen
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +53,7 @@ fun FeatureScreen(
     }
     val feature = FeatureCatalog.find(featureId)
     if (featureId == "ai-agent") {
-        AgentWorkspace(onBack = onBack)
+        AgentWorkspace(getAccessToken = getAccessToken, onBack = onBack)
         return
     }
     Scaffold(
@@ -64,23 +69,13 @@ fun FeatureScreen(
         }
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(24.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                feature?.title ?: "Feature unavailable",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Text(feature?.title ?: "Feature unavailable", fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(10.dp))
-            Text(
-                feature?.description ?: "This workspace could not be found.",
-                color = Color(0xFF777386)
-            )
+            Text(feature?.description ?: "This workspace could not be found.", color = Color(0xFF777386))
             Spacer(Modifier.height(18.dp))
             Text(
                 "This module is not connected yet. Its live service will be enabled only after its backend and provider tests pass.",
@@ -91,11 +86,15 @@ fun FeatureScreen(
     }
 }
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AgentWorkspace(onBack: () -> Unit) {
+private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> Unit) {
     var task by remember { mutableStateOf("") }
-    var showPlan by remember { mutableStateOf(false) }
+    var plan by remember { mutableStateOf<HayperAgentPlan?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -109,57 +108,74 @@ private fun AgentWorkspace(onBack: () -> Unit) {
         }
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(20.dp),
+            modifier = Modifier.fillMaxSize().padding(padding).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text("What should I work on?", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Describe a goal. The Agent workspace will help organize it into clear steps.",
-                color = Color(0xFF777386)
-            )
+            Text("Describe your goal. HAYPER AI Agent will create a practical plan using AI.", color = Color(0xFF777386))
             OutlinedTextField(
                 value = task,
                 onValueChange = { task = it },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 label = { Text("Your task") },
-                placeholder = { Text("Example: Research a topic and prepare a short report") }
+                placeholder = { Text("Example: Research a topic and prepare a short report") },
+                enabled = !loading
             )
             Button(
-                onClick = { showPlan = task.isNotBlank() },
-                enabled = task.isNotBlank(),
+                onClick = {
+                    scope.launch {
+                        loading = true
+                        error = null
+                        plan = null
+                        try {
+                            val token = getAccessToken() ?: throw IllegalStateException("Please sign in to use AI Agent.")
+                            plan = HayperAgentApi.createPlan(token, task.trim())
+                        } catch (e: Exception) {
+                            error = e.message ?: "The Agent could not create a plan."
+                        } finally {
+                            loading = false
+                        }
+                    }
+                },
+                enabled = task.isNotBlank() && !loading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Create task plan")
+                Text(if (loading) "Creating plan..." else "Create AI task plan")
             }
-            if (showPlan) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FF))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text("Task plan preview", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text("Goal: $task")
-                        Text("1. Understand the goal and identify required information.")
-                        Text("2. Break the work into smaller steps.")
-                        Text("3. Prepare the result and check it.")
-                        Text("4. Ask for your approval before any sensitive action.")
+            if (loading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            error?.let {
+                Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEEEE))) {
+                    Text(it, modifier = Modifier.padding(14.dp), color = Color(0xFF9B2525))
+                }
+            }
+            plan?.let { result ->
+                Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FF))) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("AI Agent plan", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(result.summary)
+                        result.steps.forEachIndexed { index, step ->
+                            Text("${index + 1}. ${step.title}", fontWeight = FontWeight.SemiBold)
+                            Text(step.detail, color = Color(0xFF777386))
+                        }
+                        if (result.approvalsRequired.isNotEmpty()) {
+                            Text("Your approval will be needed for:", fontWeight = FontWeight.Bold)
+                            result.approvalsRequired.forEach { Text("• $it") }
+                        }
+                        if (result.note.isNotBlank()) Text(result.note, color = Color(0xFF7652B5), fontSize = 12.sp)
                         Text(
-                            "Preview only — connected tools and live task execution are not enabled yet.",
+                            "Plan only: the Agent has not executed tools or external actions.",
                             color = Color(0xFF7652B5),
                             fontSize = 12.sp
                         )
                     }
                 }
-                OutlinedButton(onClick = { showPlan = false }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Clear plan")
-                }
+                OutlinedButton(
+                    onClick = { plan = null; error = null },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Clear plan") }
             }
             Spacer(Modifier.height(4.dp))
             Text("Safety rule", fontWeight = FontWeight.SemiBold)
