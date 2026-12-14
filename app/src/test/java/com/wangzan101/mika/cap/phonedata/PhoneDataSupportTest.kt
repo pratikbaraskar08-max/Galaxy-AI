@@ -98,6 +98,9 @@ class PhoneDataSupportTest {
         assertEquals(listOf(android.Manifest.permission.READ_CALENDAR), Access.CalendarRead.permissions)
         assertEquals(listOf(android.Manifest.permission.WRITE_CALENDAR), Access.CalendarWrite.permissions)
         assertEquals(listOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), Access.Location.permissions)
+        assertEquals(listOf("android.permission.WRITE_SMS"), Access.SmsWrite.permissions)
+        assertEquals(listOf(android.Manifest.permission.WRITE_SECURE_SETTINGS), Access.SettingsWrite.permissions)
+        assertTrue(anyPermissionGranted(listOf("image.full", "image.selected")) { it == "image.selected" })
     }
 
 }
