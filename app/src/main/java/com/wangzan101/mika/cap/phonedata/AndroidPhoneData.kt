@@ -26,7 +26,7 @@ class AndroidPhoneData(
     private val notices = NotificationData(app, shell)
     private val audio = SystemAudioData(app, shell)
 
-    private fun accessFor(kind: String, writing: Boolean): Access = when (kind) {
+    private fun accessFor(kind: String, args: JsonObject, writing: Boolean): Access = when (kind) {
         "sms", "sms_code", "sms_thread" -> Access.SmsRead
         "sms_send" -> Access.SmsSend
         "sms_insert", "sms_mark_read", "sms_delete" -> Access.SmsWrite
@@ -41,7 +41,7 @@ class AndroidPhoneData(
         "app_usage", "app_storage" -> Access.Usage
         "apps" -> Access.Apps
         "device_status" -> Access.Phone
-        "system_setting" -> if (writing) Access.SettingsWrite else Access.SettingsRead
+        "system_setting" -> if (!writing) Access.SettingsRead else if ((args.s("type") ?: "system") == "system") Access.SettingsSystemWrite else Access.SettingsSecureWrite
         else -> Access.None
     }
 
@@ -73,12 +73,13 @@ class AndroidPhoneData(
 
     private suspend fun run(kind: String, args: JsonObject = JsonObject(emptyMap()), writing: Boolean = false, block: suspend () -> JsonObject): JsonObject = withContext(Dispatchers.IO) {
         val healthPermissions = healthPermission(kind, args, writing)
-        val access = if (kind == "media") requiredMediaAccess(args) else accessFor(kind, writing)
+        val access = if (kind == "media") requiredMediaAccess(args) else accessFor(kind, args, writing)
         val granted = when {
             healthPermissions != null -> healthPermissions.isNotEmpty() && shell.ensurePermissions(healthPermissions)
             access == Access.Location || access == Access.MediaImages -> shell.ensureAnyPermission(shell.permissionsOf(access))
             access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
             access == Access.MediaFiles -> shell.hasAllFilesAccess()
+            access == Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
             else -> shell.ensure(access)
         }
         if (!granted) {
@@ -155,6 +156,7 @@ class AndroidPhoneData(
             Access.Location, Access.MediaImages -> shell.permissionsOf(a).any(shell::has)
             Access.Usage -> shell.hasUsageAccess() && shell.permissionsOf(a).all(shell::has)
             Access.MediaFiles -> shell.hasAllFilesAccess()
+            Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
             else -> shell.permissionsOf(a).all(shell::has)
         }
     }
