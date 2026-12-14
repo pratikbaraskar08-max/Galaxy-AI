@@ -145,7 +145,7 @@ class AndroidPhoneData(
 
     /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
     suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
-        check(shell.ensure(Access.MediaAll)) { "Media access is not enabled in Android permissions." }
+        check(shell.ensureAnyPermission(shell.permissionsOf(Access.MediaImages) + shell.permissionsOf(Access.MediaVideo) + shell.permissionsOf(Access.MediaAudio))) { "Media access is not enabled in Android permissions." }
         device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
     }
 
