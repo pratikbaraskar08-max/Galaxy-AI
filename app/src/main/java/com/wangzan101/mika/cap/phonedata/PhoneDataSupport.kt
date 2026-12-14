@@ -5,6 +5,7 @@ import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Environment
 import android.os.Process
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
 import com.wangzan101.mika.shell.IMikaShell
@@ -44,6 +45,7 @@ internal enum class Access(val permissions: List<String>, val vendorPermissions:
     MediaVideo(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_VIDEO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     MediaAudio(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     MediaAll(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaFiles(if (Build.VERSION.SDK_INT >= 30) listOf("android.permission.MANAGE_EXTERNAL_STORAGE") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)),
     Usage(emptyList(), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
@@ -51,6 +53,8 @@ internal enum class Access(val permissions: List<String>, val vendorPermissions:
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
     SettingsRead(emptyList()),
     SettingsWrite(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
+    HealthRead(HealthData.readPermissions),
+    HealthWrite(HealthData.writePermissions),
     None(emptyList());
 }
 
@@ -113,6 +117,8 @@ internal class ShellBroker(
     fun has(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     /** Usage access is a special AppOps grant, not a normal runtime permission. */
+    fun hasAllFilesAccess(): Boolean = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(Manifest.permission.READ_EXTERNAL_STORAGE)
+
     fun hasUsageAccess(): Boolean = runCatching {
         val appOps = context.getSystemService(AppOpsManager::class.java)
         appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
