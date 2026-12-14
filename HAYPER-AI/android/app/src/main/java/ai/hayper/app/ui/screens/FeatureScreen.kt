@@ -20,17 +20,23 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.hayper.app.data.HayperChatApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import ai.hayper.app.data.FeatureCatalog
 import ai.hayper.app.ui.screens.ChatScreen
 
@@ -48,7 +54,7 @@ fun FeatureScreen(
     }
     val feature = FeatureCatalog.find(featureId)
     if (featureId == "ai-agent") {
-        AgentWorkspace(onBack = onBack)
+        AgentWorkspace(getAccessToken = getAccessToken, onBack = onBack)
         return
     }
     Scaffold(
@@ -92,82 +98,35 @@ fun FeatureScreen(
 }
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AgentWorkspace(onBack: () -> Unit) {
+private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> Unit) {
     var task by remember { mutableStateOf("") }
-    var showPlan by remember { mutableStateOf(false) }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("AI Agent") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+    var plan by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    Scaffold(topBar = { TopAppBar(title = { Text("AI Agent") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back") } }) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("What should I work on?", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Describe a goal. The Agent workspace will help organize it into clear steps.",
-                color = Color(0xFF777386)
-            )
-            OutlinedTextField(
-                value = task,
-                onValueChange = { task = it },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 3,
-                label = { Text("Your task") },
-                placeholder = { Text("Example: Research a topic and prepare a short report") }
-            )
-            Button(
-                onClick = { showPlan = task.isNotBlank() },
-                enabled = task.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Create task plan")
-            }
-            if (showPlan) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FF))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text("Task plan preview", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text("Goal: $task")
-                        Text("1. Understand the goal and identify required information.")
-                        Text("2. Break the work into smaller steps.")
-                        Text("3. Prepare the result and check it.")
-                        Text("4. Ask for your approval before any sensitive action.")
-                        Text(
-                            "Preview only — connected tools and live task execution are not enabled yet.",
-                            color = Color(0xFF7652B5),
-                            fontSize = 12.sp
-                        )
-                    }
+            OutlinedTextField(value = task, onValueChange = { task = it }, modifier = Modifier.fillMaxWidth(), minLines = 3, label = { Text("Your task") }, enabled = !loading)
+            Button(onClick = {
+                loading = true; error = null; plan = null
+                scope.launch {
+                    try {
+                        val token = getAccessToken() ?: throw IllegalStateException("Please sign in again.")
+                        val prompt = "You are HAYPER AI Agent. Create a step-by-step plan for this task: " + task + ". Reply in the same language. Include goal, numbered steps, tools needed, risks, and actions needing user approval. Do not claim to execute actions. Plan only."
+                        plan = HayperChatApi.send(token, prompt, emptyList())
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { error = e.message ?: "Could not create plan." }
+                    finally { loading = false }
                 }
-                OutlinedButton(onClick = { showPlan = false }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Clear plan")
-                }
+            }, enabled = task.isNotBlank() && !loading, modifier = Modifier.fillMaxWidth()) {
+                if (loading) CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp) else Text("Create AI task plan")
             }
-            Spacer(Modifier.height(4.dp))
-            Text("Safety rule", fontWeight = FontWeight.SemiBold)
-            Text(
-                "The Agent must ask before spending money, sending messages, deleting files, or sharing private data.",
-                color = Color(0xFF777386),
-                fontSize = 13.sp
-            )
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            plan?.let { Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FF))) { Column(Modifier.padding(16.dp)) { Text("Your AI Agent plan", fontWeight = FontWeight.Bold); Spacer(Modifier.height(8.dp)); Text(it); Text("Plan only — no external action was performed.", color = Color(0xFF7652B5), fontSize = 12.sp) } } }
+            Text("Safety: approval is required before spending money, sending messages, deleting files, or sharing private data.", color = Color(0xFF777386), fontSize = 13.sp)
         }
     }
 }
