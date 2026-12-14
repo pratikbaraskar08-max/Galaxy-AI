@@ -157,8 +157,10 @@ class AndroidPhoneData(
             Access.Location, Access.MediaImages -> shell.permissionsOf(a).any(shell::has)
             Access.Usage -> shell.hasUsageAccess() && shell.permissionsOf(a).all(shell::has)
             Access.MediaFiles -> shell.hasAllFilesAccess()
-            Access.SmsWrite, Access.SettingsSecureWrite -> shell.permissionsOf(a).all(shell::has) || shell.hasCommandRunner()
-            Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess() || shell.hasCommandRunner()
+            // Report Android grants only. A connected helper may execute a privileged operation,
+            // but its presence is not itself an OS permission grant and must never be shown as one.
+            Access.SmsWrite, Access.SettingsSecureWrite -> shell.permissionsOf(a).all(shell::has)
+            Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
             else -> shell.permissionsOf(a).all(shell::has)
         }
     }
