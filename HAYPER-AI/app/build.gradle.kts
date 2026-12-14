@@ -16,7 +16,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wangzan101.mika"
+        applicationId = "com.hayper.ai"
         minSdk = 29
         targetSdk = 35
         versionCode = 60
