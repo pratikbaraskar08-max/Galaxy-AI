@@ -1,6 +1,7 @@
 package com.wangzan101.mika.cap.phonedata
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -48,7 +49,8 @@ internal enum class Access(val permissions: List<String>, val vendorPermissions:
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
-    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
+    SettingsRead(emptyList()),
+    SettingsWrite(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
     None(emptyList());
 }
 
@@ -109,6 +111,12 @@ internal class ShellBroker(
     suspend fun ok(command: String): Boolean = run(command)?.first == 0
 
     fun has(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    /** Usage access is a special AppOps grant, not a normal runtime permission. */
+    fun hasUsageAccess(): Boolean = runCatching {
+        val appOps = context.getSystemService(AppOpsManager::class.java)
+        appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 
     /** 系统里有没有定义这项权限(厂商另加的权限只在它们的系统上有)。 */
     private fun defined(permission: String) = definedPermissions.getOrPut(permission) {
