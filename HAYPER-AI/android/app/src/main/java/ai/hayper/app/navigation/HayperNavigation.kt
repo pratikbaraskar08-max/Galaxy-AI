@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import android.net.Uri
 import ai.hayper.app.data.AuthFlowEvents
 import ai.hayper.app.data.HayperSupabase
 import ai.hayper.app.ui.screens.DashboardScreen
@@ -34,7 +35,7 @@ private object Routes {
     const val SignIn = "sign-in"
     const val Dashboard = "dashboard"
     const val PasswordRecovery = "password-recovery"
-    const val Feature = "feature/{featureId}"
+    const val Feature = "feature/{featureId}?prompt={prompt}"
     const val FeatureArgument = "featureId"
 }
 
@@ -222,7 +223,7 @@ fun HayperNavigation() {
         composable(Routes.Dashboard) {
             if (supabase.auth.currentSessionOrNull() != null && !recoveryPending) {
                 DashboardScreen(
-                    onOpenFeature = { featureId -> navController.navigate("feature/$featureId") },
+                    onOpenFeature = { featureId, prompt -> navController.navigate("feature/$featureId?prompt=${Uri.encode(prompt)}") },
                     onSignOut = {
                         scope.launch {
                             try {
@@ -244,11 +245,17 @@ fun HayperNavigation() {
             route = Routes.Feature,
             arguments = listOf(navArgument(Routes.FeatureArgument) {
                 type = NavType.StringType
+            }, navArgument("prompt") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = ""
             })
         ) { entry ->
             if (supabase.auth.currentSessionOrNull() != null && !recoveryPending) {
                 FeatureScreen(
                     featureId = entry.arguments?.getString(Routes.FeatureArgument).orEmpty(),
+                    initialPrompt = entry.arguments?.getString("prompt").orEmpty(),
+                    getAccessToken = { supabase.auth.currentSessionOrNull()?.accessToken },
                     onBack = { navController.popBackStack() }
                 )
             } else {
