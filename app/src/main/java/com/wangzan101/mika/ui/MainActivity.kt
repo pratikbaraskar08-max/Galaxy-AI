@@ -842,6 +842,10 @@ private fun MikaRoot(
     when (route) {
         Route.Home -> HayperHomeScreen(
             onOpenChat = { nav.reset() },
+            onSendPrompt = { prompt ->
+                app.chat.input(prompt)
+                nav.reset()
+            },
             onOpenWebSearch = { nav.push(Route.Browser) },
             onOpenCode = {
                 app.chat.input("Help me plan and write code for this project. Start by asking what I want to build.")
