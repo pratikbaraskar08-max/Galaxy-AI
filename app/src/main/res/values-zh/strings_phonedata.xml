@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">手机数据</string>
+    <string name="phone_data_needs_helper">不会自动授予访问权限：请仅在 Android 设置中启用您明确需要的手机数据权限。</string>
     <string name="phone_data_access_sms">短信</string>
     <string name="phone_data_access_calllog">通话记录</string>
     <string name="phone_data_access_contacts">联系人</string>
