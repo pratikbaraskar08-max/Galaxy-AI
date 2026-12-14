@@ -1,12 +1,15 @@
 package ai.hayper.app.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -14,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -36,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import ai.hayper.app.data.FeatureCatalog
 import ai.hayper.app.data.HayperAgentApi
 import ai.hayper.app.data.HayperAgentPlan
-import ai.hayper.app.ui.screens.ChatScreen
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,6 +92,8 @@ fun FeatureScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> Unit) {
+    val agentModes = listOf("Task Agent", "Web Research", "Coding Agent", "File Agent", "Creative Agent")
+    var selectedMode by remember { mutableStateOf(agentModes.first()) }
     var task by remember { mutableStateOf("") }
     var plan by remember { mutableStateOf<HayperAgentPlan?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -112,7 +117,19 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text("What should I work on?", fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text("Describe your goal. HAYPER AI Agent will create a practical plan using AI.", color = Color(0xFF777386))
+            Text("Choose an Agent role, then describe your goal.", color = Color(0xFF777386))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                agentModes.forEach { mode ->
+                    FilterChip(
+                        selected = selectedMode == mode,
+                        onClick = { selectedMode = mode; plan = null; error = null },
+                        label = { Text(mode) }
+                    )
+                }
+            }
             OutlinedTextField(
                 value = task,
                 onValueChange = { task = it },
@@ -130,7 +147,8 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
                         plan = null
                         try {
                             val token = getAccessToken() ?: throw IllegalStateException("Please sign in to use AI Agent.")
-                            plan = HayperAgentApi.createPlan(token, task.trim())
+                            val agentRequest = "Selected Agent role: $selectedMode\nUser task: ${task.trim()}"
+                            plan = HayperAgentApi.createPlan(token, agentRequest)
                         } catch (e: Exception) {
                             error = e.message ?: "The Agent could not create a plan."
                         } finally {
@@ -154,7 +172,7 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
             plan?.let { result ->
                 Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFF3F0FF))) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("AI Agent plan", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text("$selectedMode plan", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         Text(result.summary)
                         result.steps.forEachIndexed { index, step ->
                             Text("${index + 1}. ${step.title}", fontWeight = FontWeight.SemiBold)
@@ -166,7 +184,7 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
                         }
                         if (result.note.isNotBlank()) Text(result.note, color = Color(0xFF7652B5), fontSize = 12.sp)
                         Text(
-                            "Plan only: the Agent has not executed tools or external actions.",
+                            "Plan only: selecting a role does not grant tool access or execute actions.",
                             color = Color(0xFF7652B5),
                             fontSize = 12.sp
                         )
