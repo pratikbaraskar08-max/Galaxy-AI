@@ -124,7 +124,6 @@ fun SignInScreen(
             TextButton(onClick = {
                 createAccount = !createAccount
                 confirmation = ""
-                feedback = null
             }, enabled = !isLoading) {
                 Text(if (createAccount) "Already have an account? Sign in" else "Create a new account")
             }
