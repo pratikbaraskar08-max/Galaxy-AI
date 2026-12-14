@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.hayper.app.data.FeatureCatalog
 import ai.hayper.app.data.HayperAgentApi
+import ai.hayper.app.data.HayperAgentApproval
 import ai.hayper.app.data.HayperAgentPlan
 import kotlinx.coroutines.launch
 
@@ -98,6 +99,9 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
     var plan by remember { mutableStateOf<HayperAgentPlan?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var approvals by remember { mutableStateOf<List<HayperAgentApproval>>(emptyList()) }
+    var approvalBusy by remember { mutableStateOf(false) }
+    var approvalMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     Scaffold(
@@ -192,7 +196,32 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(action.title, fontWeight = FontWeight.SemiBold)
                                         Text(action.reason, color = Color(0xFF777386), fontSize = 13.sp)
-                                        Text("Risk: ${action.riskLevel.uppercase()} • Approval gate required", color = Color(0xFF7652B5), fontSize = 12.sp)
+                                        Text("Risk: ${action.riskLevel.uppercase()}", color = Color(0xFF7652B5), fontSize = 12.sp)
+                                        OutlinedButton(
+                                            onClick = {
+                                                scope.launch {
+                                                    approvalBusy = true
+                                                    approvalMessage = null
+                                                    try {
+                                                        val token = getAccessToken() ?: throw IllegalStateException("Please sign in first.")
+                                                        val request = HayperAgentApi.createApproval(
+                                                            token,
+                                                            java.util.UUID.randomUUID().toString(),
+                                                            action.title,
+                                                            action.reason,
+                                                            action.riskLevel
+                                                        )
+                                                        approvals = listOf(request) + approvals
+                                                        approvalMessage = "Approval record created. This does not execute the proposed action."
+                                                    } catch (e: Exception) {
+                                                        approvalMessage = e.message ?: "Could not create approval record."
+                                                    } finally {
+                                                        approvalBusy = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !approvalBusy
+                                        ) { Text("Create approval request") }
                                     }
                                 }
                             }
@@ -209,6 +238,81 @@ private fun AgentWorkspace(getAccessToken: suspend () -> String?, onBack: () -> 
                     onClick = { plan = null; error = null },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Clear plan") }
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Approval requests", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                approvalBusy = true
+                                approvalMessage = null
+                                try {
+                                    val token = getAccessToken() ?: throw IllegalStateException("Please sign in first.")
+                                    approvals = HayperAgentApi.listApprovals(token)
+                                    approvalMessage = "Approval requests refreshed."
+                                } catch (e: Exception) {
+                                    approvalMessage = e.message ?: "Could not load approval requests."
+                                } finally {
+                                    approvalBusy = false
+                                }
+                            }
+                        },
+                        enabled = !approvalBusy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(if (approvalBusy) "Please wait..." else "Refresh requests") }
+                    approvalMessage?.let { Text(it, color = Color(0xFF7652B5), fontSize = 12.sp) }
+                    if (approvals.isEmpty()) {
+                        Text("No approval requests loaded. Tap Refresh requests.", color = Color(0xFF777386), fontSize = 13.sp)
+                    }
+                    approvals.forEach { request ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Request: ${request.actionKey}", fontWeight = FontWeight.SemiBold)
+                            Text("Status: ${request.status.uppercase()} • Expires: ${request.expiresAt}", color = Color(0xFF777386), fontSize = 12.sp)
+                            if (request.status == "pending") {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                approvalBusy = true
+                                                try {
+                                                    val token = getAccessToken() ?: throw IllegalStateException("Please sign in first.")
+                                                    val updated = HayperAgentApi.decideApproval(token, request.id, "approved")
+                                                    approvals = approvals.map { if (it.id == updated.id) updated else it }
+                                                    approvalMessage = "Approval recorded only; no action was executed."
+                                                } catch (e: Exception) {
+                                                    approvalMessage = e.message ?: "Could not approve request."
+                                                } finally { approvalBusy = false }
+                                            }
+                                        },
+                                        enabled = !approvalBusy
+                                    ) { Text("Approve") }
+                                    OutlinedButton(
+                                        onClick = {
+                                            scope.launch {
+                                                approvalBusy = true
+                                                try {
+                                                    val token = getAccessToken() ?: throw IllegalStateException("Please sign in first.")
+                                                    val updated = HayperAgentApi.decideApproval(token, request.id, "rejected")
+                                                    approvals = approvals.map { if (it.id == updated.id) updated else it }
+                                                    approvalMessage = "Request rejected."
+                                                } catch (e: Exception) {
+                                                    approvalMessage = e.message ?: "Could not reject request."
+                                                } finally { approvalBusy = false }
+                                            }
+                                        },
+                                        enabled = !approvalBusy
+                                    ) { Text("Reject") }
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        "Important: approval records consent only. No external tool or task runs after approval yet.",
+                        color = Color(0xFF9B5B20),
+                        fontSize = 12.sp
+                    )
+                }
             }
             Spacer(Modifier.height(4.dp))
             Text("Safety rule", fontWeight = FontWeight.SemiBold)
