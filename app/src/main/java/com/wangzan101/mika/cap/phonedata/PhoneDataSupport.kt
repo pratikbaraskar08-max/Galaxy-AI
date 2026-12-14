@@ -116,6 +116,9 @@ internal class ShellBroker(
 
     fun has(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
+    /** A connected Shizuku/wireless shell is an explicit user-enabled path for privileged commands. */
+    fun hasCommandRunner(): Boolean = runner != null
+
     /** Usage access is a special AppOps grant, not a normal runtime permission. */
     fun hasWriteSettingsAccess(): Boolean = android.provider.Settings.System.canWrite(context)
 
