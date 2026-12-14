@@ -37,6 +37,19 @@ private val HayperInk = Color(0xFF21172B)
 private val HayperMuted = Color(0xFF756C7D)
 private val HayperCanvas = Color(0xFFF8F6FB)
 
+private fun otpErrorMessage(error: Exception): String {
+    val detail = error.message.orEmpty()
+    val normalized = detail.lowercase()
+    return when {
+        "429" in normalized || "rate limit" in normalized || "too many" in normalized ->
+            "Email limit reached. Please wait before requesting another code; repeated requests can extend the wait."
+        "invalid" in normalized || "expired" in normalized || "token" in normalized || "otp" in normalized ->
+            "Code not accepted or expired. Check that the email contains a 6-digit code. If it contains a sign-in link, the Supabase Magic Link template must use {{ .Token }}."
+        detail.isNotBlank() -> detail
+        else -> "Email sign-in could not be completed. Please try again later."
+    }
+}
+
 /**
  * Passwordless email OTP entry. A session is returned only after Supabase verifies the code.
  */
@@ -118,7 +131,7 @@ fun PublicAccountScreen(
                                         onAuthenticated(HayperAuthDefaults.emailOtpClient.verifyCode(email, code))
                                     }
                                 } catch (error: Exception) {
-                                    message = error.message ?: "Email sign-in could not be completed."
+                                    message = otpErrorMessage(error)
                                 } finally {
                                     busy = false
                                 }
