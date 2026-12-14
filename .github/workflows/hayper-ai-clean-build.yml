@@ -2,7 +2,7 @@ name: HAYPER AI clean Android build
 on:
   push:
     branches: [hayper-ai-clean-build]
-    paths: ["HAYPER-AI/android/**", ".github/workflows/hayper-ai-clean-build.yml"]
+    paths: ["HAYPER-AI/android/**", "HAYPER-AI/supabase/**", ".github/workflows/hayper-ai-clean-build.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Validate project structure
+      - name: Validate project structure and security migration
         working-directory: HAYPER-AI/android
         run: |
           test -f settings.gradle.kts
@@ -41,6 +41,9 @@ jobs:
           test -f app/src/main/java/ai/hayper/app/ui/screens/PasswordRecoveryScreen.kt
           test -f app/src/test/java/ai/hayper/app/data/FeatureCatalogTest.kt
           test -f app/src/test/java/ai/hayper/app/data/AuthInputValidatorTest.kt
+          test -f ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
+          grep -q "REVOKE ALL PRIVILEGES" ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
+          grep -q "TO authenticated" ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
       - name: Run unit tests
         working-directory: HAYPER-AI/android
         run: gradle --no-daemon testDebugUnitTest
