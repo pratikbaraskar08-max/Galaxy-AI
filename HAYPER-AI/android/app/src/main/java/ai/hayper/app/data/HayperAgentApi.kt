@@ -20,6 +20,7 @@ import kotlinx.serialization.json.put
 
 data class HayperAgentStep(val title: String, val detail: String)
 data class HayperAgentProposal(val title: String, val reason: String, val riskLevel: String)
+data class HayperAgentApproval(val id: String, val taskId: String, val actionKey: String, val status: String, val expiresAt: String)
 data class HayperAgentPlan(
     val summary: String,
     val steps: List<HayperAgentStep>,
@@ -30,6 +31,59 @@ data class HayperAgentPlan(
 
 object HayperAgentApi {
     private val http = HttpClient(Android)
+
+    private suspend fun approvalCall(accessToken: String, payload: kotlinx.serialization.json.JsonObject): kotlinx.serialization.json.JsonObject {
+        val response = http.post("${BuildConfig.SUPABASE_URL}/functions/v1/hayper-agent-approval") {
+            header(HttpHeaders.Authorization, "Bearer $accessToken")
+            header("apikey", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+            contentType(ContentType.Application.Json)
+            setBody(payload.toString())
+        }
+        val parsed = runCatching { Json.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
+        if (response.status.value !in 200..299) {
+            val message = parsed?.get("error")?.jsonPrimitive?.contentOrNull
+            throw IllegalStateException(message ?: "Approval request failed.")
+        }
+        return parsed ?: throw IllegalStateException("Invalid approval response.")
+    }
+
+    suspend fun createApproval(accessToken: String, taskId: String, title: String, reason: String, risk: String): HayperAgentApproval {
+        val payload = buildJsonObject {
+            put("operation", "create")
+            put("task_id", taskId)
+            put("action_key", "proposal.review")
+            put("action_payload", buildJsonObject {
+                put("title", title)
+                put("reason", reason)
+                put("risk_level", risk)
+                put("scope", "approval-record-only")
+            })
+        }
+        val request = approvalCall(accessToken, payload).getValue("request").jsonObject
+        return request.toApproval()
+    }
+
+    suspend fun listApprovals(accessToken: String): List<HayperAgentApproval> {
+        val payload = buildJsonObject { put("operation", "list") }
+        return approvalCall(accessToken, payload).getValue("requests").jsonArray.map { it.jsonObject.toApproval() }
+    }
+
+    suspend fun decideApproval(accessToken: String, requestId: String, decision: String): HayperAgentApproval {
+        val payload = buildJsonObject {
+            put("operation", "decide")
+            put("request_id", requestId)
+            put("decision", decision)
+        }
+        return approvalCall(accessToken, payload).getValue("request").jsonObject.toApproval()
+    }
+
+    private fun kotlinx.serialization.json.JsonObject.toApproval() = HayperAgentApproval(
+        id = this["id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        taskId = this["task_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        actionKey = this["action_key"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        status = this["status"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+        expiresAt = this["expires_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
+    )
 
     suspend fun createPlan(accessToken: String, task: String): HayperAgentPlan {
         val payload = buildJsonObject { put("task", task) }
