@@ -9,9 +9,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 /**
- * 手机数据工具的 App 侧实现。每类数据先经 [ShellBroker.ensure] 补上缺的权限(内置助手在时一次授好,之后不再经它),
- * 再走安卓的标准接口;标准接口写不进去的(非默认短信 App、系统设置、开关、App 管理)改由助手以 shell 身份做。
- * 授不上权限时照样调用,拿不到的抛 SecurityException,工具报 permission_missing:原来经界面的路不受影响。
+ * 手机数据工具的 App 侧实现。每类数据先检查权限;不会通过 Shell/助手替用户自动授予。
+ * 缺少权限时拒绝访问并返回 permission_missing。具备权限后再走 Android 标准接口。
  */
 class AndroidPhoneData(
     context: Context,
@@ -44,17 +43,19 @@ class AndroidPhoneData(
 
     private suspend fun run(kind: String, block: suspend () -> JsonObject): JsonObject = withContext(Dispatchers.IO) {
         val access = accessFor(kind)
-        shell.ensure(access)
+        if (!shell.ensure(access)) {
+            return@withContext failResult(
+                "permission_missing",
+                "This data category is not enabled in Android permissions. Enable only the specific access you need in system settings.",
+            )
+        }
         ensureActive()
         try {
             block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: SecurityException) {
-            // 授权可能刚被系统或用户收回(之前「补过了」的记录已过时):不信记录再补一次、再试一次;仍不行就如实报
-            if (access == Access.None || !shell.ensure(access, recheck = true)) throw e
-            ensureActive()
-            block()
+            failResult("permission_missing", e.message ?: "Android denied access to this data category.")
         }
     }
 
@@ -106,12 +107,9 @@ class AndroidPhoneData(
 
     /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
     suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
-        shell.ensure(Access.Media)
+        check(shell.ensure(Access.Media)) { "Media access is not enabled in Android permissions." }
         device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
     }
-
-    /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):返回没授上的权限。 */
-    suspend fun grantAll(): List<String> = withContext(Dispatchers.IO) { shell.ensureAll() }
 
     /** 设置页显示:每组是否已有全部权限。 */
     fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a -> a.name to shell.permissionsOf(a).all(shell::has) }
