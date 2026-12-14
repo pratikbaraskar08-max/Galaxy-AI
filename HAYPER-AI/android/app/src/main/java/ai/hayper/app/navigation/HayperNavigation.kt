@@ -68,6 +68,11 @@ fun HayperNavigation() {
     LaunchedEffect(supabase) {
         try {
             supabase.auth.awaitInitialization()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            feedback = "Could not restore your sign-in session. Please check your connection and sign in again."
+            isError = true
         } finally {
             authReady = true
         }
