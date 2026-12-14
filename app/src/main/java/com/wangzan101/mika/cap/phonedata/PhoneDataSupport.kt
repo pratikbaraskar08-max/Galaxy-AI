@@ -117,25 +117,8 @@ internal class ShellBroker(
     /** 这一组在本机要的运行时权限。 */
     fun permissionsOf(access: Access) = access.applicablePermissions(::defined)
 
-    /**
-     * 缺哪项补哪项;都有了就不碰助手。返回此刻运行时权限是否都有了(权限操作不核对,只尽力设)。
-     * 权限操作设过一次就记下,之后不再经助手;[recheck] 为真(刚碰到 SecurityException)时不信这个记录,再设一次。
-     */
-    suspend fun ensure(access: Access, recheck: Boolean = false): Boolean {
-        val permissions = permissionsOf(access)
-        val missing = permissions.filterNot(::has)
-        val commands = grantCommands(pkg, user, missing, access.appOps, access in opsApplied, recheck)
-        if (commands.isEmpty()) return true
-        commands.forEach { run(it) }
-        if (access.appOps.isNotEmpty()) opsApplied += access
-        return permissions.all(::has)
-    }
-
-    /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):每一组都试一次,返回没授上的权限。 */
-    suspend fun ensureAll(): List<String> {
-        Access.entries.forEach { ensure(it, recheck = true) }
-        return Access.entries.flatMap(::permissionsOf).distinct().filterNot(::has)
-    }
+    /** 只检查权限，不通过 Shell/助手代用户授予权限。缺少权限时调用方必须拒绝该数据访问。 */
+    suspend fun ensure(access: Access): Boolean = permissionsOf(access).all(::has)
 
     private companion object {
         val opsApplied = java.util.Collections.synchronizedSet(mutableSetOf<Access>())
