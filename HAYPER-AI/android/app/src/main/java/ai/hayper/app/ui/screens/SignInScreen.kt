@@ -50,9 +50,11 @@ fun SignInScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
     var createAccount by remember { mutableStateOf(false) }
     val validEmail = AuthInputValidator.isValidEmail(email)
-    val validPassword = AuthInputValidator.isValidPassword(password)
+    val validPassword = AuthInputValidator.isValidPassword(password) &&
+        (!createAccount || AuthInputValidator.passwordsMatch(password, confirmation))
 
     Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
         Column(
@@ -90,6 +92,18 @@ fun SignInScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )
+            if (createAccount) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = confirmation,
+                    onValueChange = { confirmation = it },
+                    label = { Text("Confirm password") },
+                    singleLine = true,
+                    enabled = !isLoading,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             if (feedback != null) {
                 Text(
                     feedback,
@@ -107,7 +121,11 @@ fun SignInScreen(
             ) {
                 Text(if (isLoading) "Please wait..." else if (createAccount) "Create account" else "Sign in")
             }
-            TextButton(onClick = { createAccount = !createAccount }, enabled = !isLoading) {
+            TextButton(onClick = {
+                createAccount = !createAccount
+                confirmation = ""
+                feedback = null
+            }, enabled = !isLoading) {
                 Text(if (createAccount) "Already have an account? Sign in" else "Create a new account")
             }
             if (!createAccount) {
