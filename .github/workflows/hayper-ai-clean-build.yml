@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hayper-ai-clean-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   assemble:
     name: Compile HAYPER AI debug APK
