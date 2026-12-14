@@ -26,24 +26,59 @@ class AndroidPhoneData(
     private val notices = NotificationData(app, shell)
     private val audio = SystemAudioData(app, shell)
 
-    private fun accessFor(kind: String): Access = when {
-        kind.startsWith("sms") -> Access.Sms
-        kind.startsWith("call_log") -> Access.CallLog
-        kind.startsWith("contact") -> Access.Contacts
-        kind.startsWith("calendar") -> Access.Calendar
-        kind.startsWith("health") -> Access.Health
-        kind == "media" -> Access.Media
-        kind == "location" -> Access.Location
-        kind == "app_usage" || kind == "app_storage" -> Access.Usage
-        kind == "apps" -> Access.Apps
-        kind == "device_status" -> Access.Phone
-        kind == "system_setting" -> Access.Settings
+    private fun accessFor(kind: String, writing: Boolean): Access = when (kind) {
+        "sms", "sms_code", "sms_thread" -> Access.SmsRead
+        "sms_send" -> Access.SmsSend
+        "sms_insert", "sms_mark_read", "sms_delete" -> Access.SmsWrite
+        "call_log" -> Access.CallLogRead
+        "call_log_delete" -> Access.CallLogWrite
+        "contacts", "contact" -> Access.ContactsRead
+        "contact_save", "contact_delete" -> Access.ContactsWrite
+        "calendar" -> Access.CalendarRead
+        "calendar_save", "calendar_delete" -> Access.CalendarWrite
+        "media" -> Access.MediaAll
+        "location" -> Access.Location
+        "app_usage", "app_storage" -> Access.Usage
+        "apps" -> Access.Apps
+        "device_status" -> Access.Phone
+        "system_setting" -> Access.Settings
         else -> Access.None
     }
 
-    private suspend fun run(kind: String, block: suspend () -> JsonObject): JsonObject = withContext(Dispatchers.IO) {
-        val access = accessFor(kind)
-        if (!shell.ensure(access)) {
+    private fun healthPermission(kind: String, args: JsonObject, writing: Boolean): List<String>? {
+        if (!kind.startsWith("health")) return null
+        val raw = if (writing) args.obj("fields").s("type") ?: args.s("target") else args.s("type") ?: "steps"
+        val type = when (raw) {
+            "steps" -> "STEPS"
+            "heart_rate" -> "HEART_RATE"
+            "sleep" -> "SLEEP"
+            "distance" -> "DISTANCE"
+            "calories", "active_calories" -> "ACTIVE_CALORIES_BURNED"
+            "total_calories" -> "TOTAL_CALORIES_BURNED"
+            "weight" -> "WEIGHT"
+            "exercise" -> "EXERCISE"
+            else -> return emptyList()
+        }
+        if (writing && type !in setOf("STEPS", "DISTANCE", "ACTIVE_CALORIES_BURNED", "WEIGHT")) return emptyList()
+        return listOf("android.permission.health.${if (writing) "WRITE" else "READ"}_$type")
+    }
+
+    private fun requiredMediaAccess(args: JsonObject): Access = when (args.s("type")) {
+        "image" -> Access.MediaImages
+        "video" -> Access.MediaVideo
+        "audio" -> Access.MediaAudio
+        else -> Access.MediaAll
+    }
+
+    private suspend fun run(kind: String, args: JsonObject = JsonObject(emptyMap()), writing: Boolean = false, block: suspend () -> JsonObject): JsonObject = withContext(Dispatchers.IO) {
+        val healthPermissions = healthPermission(kind, args, writing)
+        val access = if (kind == "media") requiredMediaAccess(args) else accessFor(kind, writing)
+        val granted = when {
+            healthPermissions != null -> healthPermissions.isNotEmpty() && shell.ensurePermissions(healthPermissions)
+            access == Access.Location -> shell.ensureAnyPermission(shell.permissionsOf(access))
+            else -> shell.ensure(access)
+        }
+        if (!granted) {
             return@withContext failResult(
                 "permission_missing",
                 "This data category is not enabled in Android permissions. Enable only the specific access you need in system settings.",
@@ -59,7 +94,7 @@ class AndroidPhoneData(
         }
     }
 
-    override suspend fun read(kind: String, args: JsonObject): JsonObject = run(kind) {
+    override suspend fun read(kind: String, args: JsonObject): JsonObject = run(kind, args) {
         when (kind) {
             "sms" -> comms.sms(args)
             "sms_code" -> comms.smsCode(args)
@@ -83,7 +118,7 @@ class AndroidPhoneData(
         }
     }
 
-    override suspend fun write(kind: String, args: JsonObject): JsonObject = run(kind) {
+    override suspend fun write(kind: String, args: JsonObject): JsonObject = run(kind, args, writing = true) {
         when (kind) {
             "sms_insert" -> comms.smsInsert(args)
             "sms_mark_read" -> comms.smsMarkRead(args)
@@ -107,10 +142,15 @@ class AndroidPhoneData(
 
     /** 相册里一项的 uri 和显示名,与读媒体同一项权限;找不到抛异常。 */
     suspend fun mediaSource(id: String): Pair<android.net.Uri, String> = withContext(Dispatchers.IO) {
-        check(shell.ensure(Access.Media)) { "Media access is not enabled in Android permissions." }
+        check(shell.ensure(Access.MediaAll)) { "Media access is not enabled in Android permissions." }
         device.mediaSource(id) ?: throw IllegalArgumentException("No media item $id; use an id from phone_data_read kind=media.")
     }
 
     /** 设置页显示:每组是否已有全部权限。 */
-    fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a -> a.name to shell.permissionsOf(a).all(shell::has) }
+    fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a ->
+        a.name to when (a) {
+            Access.Location -> shell.permissionsOf(a).any(shell::has)
+            else -> shell.permissionsOf(a).all(shell::has)
+        }
+    }
 }
