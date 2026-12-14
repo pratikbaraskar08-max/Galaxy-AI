@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.home.ui.HayperHomeScreen
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.Manifest
@@ -615,7 +617,7 @@ private fun MikaRoot(
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
-    val nav = rememberNavStack(Route.Chat)
+    val nav = rememberNavStack(Route.Home)
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
     // 从设置页「重新配对」进来时先回到配对一步
@@ -838,6 +840,24 @@ private fun MikaRoot(
     // 页面样式按 Route.style 统一套,各分支只画页面本身
     RouteStyle(route.style) {
     when (route) {
+        Route.Home -> HayperHomeScreen(
+            onOpenChat = { nav.reset() },
+            onSendPrompt = { prompt ->
+                app.chat.input(prompt)
+                nav.reset()
+            },
+            onOpenWebSearch = { nav.push(Route.Browser) },
+            onOpenCode = {
+                app.chat.input("Help me plan and write code for this project. Start by asking what I want to build.")
+                nav.reset()
+            },
+            onOpenImages = { nav.push(Route.ImageModel) },
+            onOpenVideo = { nav.push(Route.VideoModel) },
+            onOpenVoice = { nav.push(Route.VoiceCatalog) },
+            onOpenFiles = { nav.push(Route.Files) },
+            onOpenSettings = { nav.push(Route.Settings) },
+            onOpenPlans = { nav.push(Route.Plans) },
+        )
         Route.PhoneSetup -> PhoneSetupScreen(status, setupRepair, onFix, onboarding = onboarding == OnboardingStep.Phone) {
             phoneSetup.markGuideSeen()
             if (onboarding == OnboardingStep.Phone) goOnboarding(null) else nav.back()
