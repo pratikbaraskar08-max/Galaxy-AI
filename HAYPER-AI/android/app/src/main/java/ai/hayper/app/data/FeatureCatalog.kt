@@ -9,6 +9,7 @@ data class FeatureDestination(
 object FeatureCatalog {
     val all: List<FeatureDestination> = listOf(
         FeatureDestination("ai-chat", "AI Chat", "Ask, write, reason and plan"),
+        FeatureDestination("ai-agent", "AI Agent", "Plan multi-step tasks and use connected tools with your approval"),
         FeatureDestination("web-search", "Web Search", "Research with cited sources"),
         FeatureDestination("code-studio", "Code Studio", "Build and debug projects"),
         FeatureDestination("cloud-google", "Cloud & Google", "Connect Google services with consent"),
