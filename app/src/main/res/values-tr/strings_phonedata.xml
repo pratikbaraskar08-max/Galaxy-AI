@@ -17,5 +17,4 @@
     <string name="phone_ops_group_online">Bağlı kal</string>
     <string name="phone_data_summary">%1$s ve diğerleri · %2$d tür</string>
     <string name="phone_data_ready">Doğrudan okunur</string>
-    <string name="phone_data_needs_helper">Doğrudan okumak için önce yerleşik yardımcıyı bağlayın</string>
 </resources>

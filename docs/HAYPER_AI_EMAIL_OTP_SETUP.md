@@ -29,4 +29,4 @@ HAYPER AI uses Supabase Auth passwordless email OTP. The Android client calls th
 
 ## Current status
 
-The Android network client is implemented as a reusable building block. The public login UI, encrypted session persistence/refresh, and end-to-end device verification still need to be connected and tested before email sign-in can be described as active.
+The Android OTP network client and public login UI are connected. The UI now gives specific guidance for rate-limit responses and common invalid/expired-code failures. Supabase email-template configuration and end-to-end device verification are still required before email sign-in can be described as production-ready.

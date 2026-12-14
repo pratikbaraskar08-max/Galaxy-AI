@@ -47,7 +47,7 @@ jobs:
   cli:
     name: cli (Python)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -94,6 +94,14 @@ jobs:
       # 单测、调试包、设备测试编译（不执行）和 Lint，命令见 tools/check.sh。
       - name: Unit tests, debug build, device test compilation and lint
         run: tools/check.sh app
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: HAYPER-AI-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7

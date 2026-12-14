@@ -22,19 +22,19 @@
   - 录好的 WAV 存在「音乐/Mika」里，模型用 copy_device_file 拷进工作区，再交给 audio_transcribe 转写。
   - 声明了不许被录（allowAudioPlaybackCapture=false）的 App，它的声音录不到。
 
-## 权限：增强，不退步
+## 权限与隐私：默认拒绝，按需开启
 
-- 清单里声明了所需权限（READ_SMS、SEND_SMS、通话记录、联系人、位置、媒体、MANAGE_EXTERNAL_STORAGE、PACKAGE_USAGE_STATS、WRITE_SETTINGS、QUERY_ALL_PACKAGES、health.*）。
-- 每次调用前，`ShellBroker.ensure` 让内置助手（无线调试或 Shizuku 的 shell 身份）用 `pm grant` 或 `appops set` 补上缺的权限。授上一次后，之后不再经过助手。
-- 权限操作（appops）设过一次就记下，之后不再经过助手；读写碰到 SecurityException 时不信这个记录，再补一次、再试一次（用户或系统可能把它又关掉了）。
-- 读已装应用（`apps`、`app_storage`）时，列表里只有 Mika 自己不算读到：任何安卓上至少还有系统组件，只看得见自己说明系统不让读应用列表。这时抛 SecurityException，走上面的补授权重试，仍不行报 `permission_missing`。
-- 有的系统另加「读取应用列表」运行时权限（`com.android.permission.GET_INSTALLED_APPS`，努比亚、小米等）：系统里定义了这项权限时，`Apps`、`Usage` 两组把它算进去，由助手 `pm grant` 补上；原版安卓没有这项权限，不算。努比亚安卓 16 上实测：没授权时 `getInstalledApplications` 只返回自己，`queryIntentActivities`（桌面入口）不受影响。
-- 内置助手每次连上，`PhoneDataAutoGrant` 就经它把各组权限一次补齐（暂停、完全退出时不动）；设置 → 手机操作 里「手机数据」一行只按内置助手是否连着写「可以直接读」或「先连上内置助手」。
-- 标准接口写不进去的，改由助手以 shell 身份去做，例如非默认短信 App 写短信库、`settings put`、`svc`、`pm`、`cmd`、`dumpsys notification`。
-- 授不上、助手也不在时，如实返回 `permission_missing` / `shell_unavailable`。模型这时照旧去操作 App 的界面。原有的工具（phone_add_calendar_event、phone_system_command、notices_read）一个没动。
+- 清单声明权限不等于用户已授权。短信、通话记录、联系人、日历、媒体、位置、应用列表、使用情况、系统设置和 Health Connect 都可能包含敏感数据。
+- `ShellBroker.ensure` 现在只检查 Android 当前是否已授予所需权限；它不会调用 `pm grant`、`appops set`，也不会让内置助手代用户补权限。
+- 连接内置助手不会自动授予任何手机数据权限；旧的 `PhoneDataAutoGrant` 自动授权监听器已移除。
+- 每次数据访问前都会重新检查当前权限。只要该类别所需权限有一项缺失，就停止访问并返回 `permission_missing`；不会在失败后偷偷重新授权或重试敏感读取。
+- 已安装应用列表仍会检查结果是否只包含 Mika 自己；这种结果不被误报为成功读取。
+- 用户必须在 Android 系统设置或 Health Connect 的对应页面中，按实际需要自行开启权限。撤销权限后，后续访问应立即失败关闭。
+- Settings 中的「手机数据」说明不再把「助手已连接」描述成数据授权。逐类别的同意管理界面和更细粒度权限映射仍是后续工作，不能把当前实现描述成已经具备完整的类别级同意流程。
+- 需要 Shell 执行的设备操作仍可能要求助手连接；这不代表助手因此获得读取短信、联系人、通话记录等数据的权限。原有工具仍按各自的权限和能力执行。
 
 ## 代码
 
 - core：`core/cap/phonedata/PhoneData.kt`，包含工具、PhoneDataPort 和能力说明；提示词在 `prompts/{tools,entries,capabilities}/phone*`。
-- app：`cap/phonedata/`，其中 AndroidPhoneData 负责分发，ShellBroker 负责授权，CommsData、CalendarData、HealthData、DeviceData、NotificationData 各管一类数据。
+- app：`cap/phonedata/`，其中 AndroidPhoneData 负责分发，ShellBroker 负责检查系统已授予的权限，CommsData、CalendarData、HealthData、DeviceData、NotificationData 各管一类数据。
 - 健康数据走安卓 14 自带的 Health Connect，不加依赖。权限说明页用 `.HealthPermissionsRationale` 这个 activity-alias。厂商把数据只留在自家 App 里时结果为空，模型改去开那个 App。

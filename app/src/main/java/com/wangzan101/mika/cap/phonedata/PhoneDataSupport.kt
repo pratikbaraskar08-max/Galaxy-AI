@@ -26,25 +26,24 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * 一组数据要的运行时权限和权限操作(appops);内置助手(shell)替 Mika 授。
+ * 每组数据需要的 Android 运行时权限。权限必须由用户在系统设置中明确授予；本类只检查，不代授。
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
-internal enum class Access(val permissions: List<String>, val appOps: List<String> = emptyList(), val vendorPermissions: List<String> = emptyList()) {
-    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS), listOf("WRITE_SMS")),
+internal enum class Access(val permissions: List<String>, val vendorPermissions: List<String> = emptyList()) {
+    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS)),
     CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
     Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
     Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
     Media(
         if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO")
         else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-        listOf("MANAGE_EXTERNAL_STORAGE"),
     ),
     Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)),
-    Usage(emptyList(), listOf("GET_USAGE_STATS"), APP_LIST_PERMISSIONS),
+    Usage(emptyList(), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
-    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS), listOf("WRITE_SETTINGS")),
+    Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
     Health(HealthData.permissions),
     None(emptyList());
 }
@@ -56,14 +55,9 @@ private val APP_LIST_PERMISSIONS = listOf(GET_INSTALLED_APPS)
 /** 这一组在本机要的运行时权限:原版的都要,厂商另加的只算系统里定义了的。 */
 internal fun Access.applicablePermissions(defined: (String) -> Boolean): List<String> = permissions + vendorPermissions.filter(defined)
 
-/**
- * 要跑的授权命令:缺的运行时权限各一条 `pm grant`;权限操作没设过,或 [recheck](调用方刚碰到 SecurityException,
- * 「设过了」的记录可能已过时:用户或系统又关掉了)时各一条 `appops set`。都不缺为空。
- */
-internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps: List<String>, opsApplied: Boolean, recheck: Boolean): List<String> {
-    val ops = if (appOps.isNotEmpty() && (recheck || !opsApplied)) appOps else emptyList()
-    return missing.map { "pm grant --user $user $pkg $it" } + ops.map { "appops set --user $user $pkg $it allow" }
-}
+/** Fail-closed gate: every required permission must already be granted by Android. */
+internal fun allPermissionsGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
+    permissions.all(has)
 
 /**
  * 已装应用列表只看得到 Mika 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
@@ -87,9 +81,8 @@ internal class ShellBroker(
     /** 内置助手的 Binder(连着时);录系统声音、读剪贴板用。 */
     val helper: () -> IMikaShell?,
 ) {
-    private val pkg = context.packageName
-    val user = Process.myUid() / 100_000
     private val runner get() = runCatching { runnerOf() }.getOrNull()
+    val user: Int = Process.myUid() / 100_000
 
     /** 跑一条 shell 命令;返回 (退出码, 输出)。没有能用的助手为 null。 */
     suspend fun run(command: String): Pair<Int?, String>? {
@@ -117,28 +110,10 @@ internal class ShellBroker(
     /** 这一组在本机要的运行时权限。 */
     fun permissionsOf(access: Access) = access.applicablePermissions(::defined)
 
-    /**
-     * 缺哪项补哪项;都有了就不碰助手。返回此刻运行时权限是否都有了(权限操作不核对,只尽力设)。
-     * 权限操作设过一次就记下,之后不再经助手;[recheck] 为真(刚碰到 SecurityException)时不信这个记录,再设一次。
-     */
-    suspend fun ensure(access: Access, recheck: Boolean = false): Boolean {
-        val permissions = permissionsOf(access)
-        val missing = permissions.filterNot(::has)
-        val commands = grantCommands(pkg, user, missing, access.appOps, access in opsApplied, recheck)
-        if (commands.isEmpty()) return true
-        commands.forEach { run(it) }
-        if (access.appOps.isNotEmpty()) opsApplied += access
-        return permissions.all(::has)
-    }
-
-    /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):每一组都试一次,返回没授上的权限。 */
-    suspend fun ensureAll(): List<String> {
-        Access.entries.forEach { ensure(it, recheck = true) }
-        return Access.entries.flatMap(::permissionsOf).distinct().filterNot(::has)
-    }
+    /** 只检查权限，不通过 Shell/助手代用户授予权限。缺少权限时调用方必须拒绝该数据访问。 */
+    suspend fun ensure(access: Access): Boolean = allPermissionsGranted(permissionsOf(access), ::has)
 
     private companion object {
-        val opsApplied = java.util.Collections.synchronizedSet(mutableSetOf<Access>())
         val definedPermissions = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     }
 }

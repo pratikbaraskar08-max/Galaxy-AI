@@ -20,7 +20,7 @@ import org.junit.runner.RunWith
 
 /**
  * 手机数据直读直写、录系统声音、接手用户屏上的 App:在真机上过一遍(需要内置助手)。
- * 读的每一类要么读到,要么如实报缺什么;写只做剪贴板这种能还原的。
+ * 读的每一类要么读到,要么如实报缺什么;测试不通过助手补授权限。写只做剪贴板这种能还原的。
  */
 @RunWith(AndroidJUnit4::class)
 class PhoneDataDeviceTest {
@@ -30,7 +30,7 @@ class PhoneDataDeviceTest {
 
     @Test fun grantsAndReadsEveryKind() = runBlocking<Unit> {
         DeviceSupport.shell()
-        val missing = app.phoneData.grantAll()
+        val missing = app.phoneData.status().filterValues { !it }
         Log.i(TAG, "grant missing=$missing status=${app.phoneData.status()}")
         val kinds = listOf(
             "sms" to args("limit" to 3), "call_log" to args("limit" to 3), "contacts" to args("limit" to 3),
