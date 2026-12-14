@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -98,9 +99,34 @@ fun HayperHomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 26.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("☰", modifier = Modifier.clickable { scope.launch { drawerState.open() } }.padding(4.dp), color = HayperPurple, fontSize = 22.sp)
-            Text("HAYPER AI", color = HayperPurple, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                "☰",
+                modifier = Modifier.clickable { scope.launch { drawerState.open() } }.padding(4.dp),
+                color = HayperPurple,
+                fontSize = 22.sp,
+            )
+            Text(
+                "HAYPER AI",
+                color = HayperPurple,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                "Workspace preview",
+                modifier = Modifier
+                    .background(Color.White, RoundedCornerShape(50.dp))
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                color = HayperMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            )
         }
         Spacer(Modifier.height(28.dp))
         Text("What will you create today?", color = HayperInk, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
