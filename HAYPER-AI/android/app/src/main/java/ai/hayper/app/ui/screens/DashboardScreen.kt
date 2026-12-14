@@ -69,7 +69,7 @@ private val SoftPurple = Color(0xFFF0ECFF)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
-    onOpenFeature: (String) -> Unit,
+    onOpenFeature: (String, String) -> Unit,
     onSignOut: () -> Unit
 ) {
     var prompt by remember { mutableStateOf("") }
@@ -166,7 +166,7 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.End
                         ) {
                             Button(
-                                onClick = { onOpenFeature("ai-chat") },
+                                onClick = { onOpenFeature("ai-chat", prompt.trim()) },
                                 enabled = prompt.isNotBlank()
                             ) {
                                 Text("Send")
@@ -211,7 +211,7 @@ fun DashboardScreen(
                 }
             }
             items(FeatureCatalog.all, key = { it.id }) { feature ->
-                FeatureCard(feature = feature, onClick = { onOpenFeature(feature.id) })
+                FeatureCard(feature = feature, onClick = { onOpenFeature(feature.id, "") })
             }
             item {
                 Surface(
