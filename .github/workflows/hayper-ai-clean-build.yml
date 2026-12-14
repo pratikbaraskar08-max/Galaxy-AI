@@ -37,6 +37,9 @@ jobs:
           test -f app/build.gradle.kts
           test -f app/src/main/AndroidManifest.xml
           test -f app/src/main/java/ai/hayper/app/MainActivity.kt
+      - name: Run unit-test task
+        working-directory: HAYPER-AI/android
+        run: gradle --no-daemon testDebugUnitTest
       - name: Assemble debug APK
         working-directory: HAYPER-AI/android
         run: gradle --no-daemon assembleDebug
