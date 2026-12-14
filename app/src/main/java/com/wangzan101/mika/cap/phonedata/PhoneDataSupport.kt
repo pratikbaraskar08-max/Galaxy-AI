@@ -56,6 +56,10 @@ private val APP_LIST_PERMISSIONS = listOf(GET_INSTALLED_APPS)
 /** 这一组在本机要的运行时权限:原版的都要,厂商另加的只算系统里定义了的。 */
 internal fun Access.applicablePermissions(defined: (String) -> Boolean): List<String> = permissions + vendorPermissions.filter(defined)
 
+/** Fail-closed gate: every required permission must already be granted by Android. */
+internal fun allPermissionsGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
+    permissions.all(has)
+
 /**
  * 要跑的授权命令:缺的运行时权限各一条 `pm grant`;权限操作没设过,或 [recheck](调用方刚碰到 SecurityException,
  * 「设过了」的记录可能已过时:用户或系统又关掉了)时各一条 `appops set`。都不缺为空。
@@ -118,7 +122,7 @@ internal class ShellBroker(
     fun permissionsOf(access: Access) = access.applicablePermissions(::defined)
 
     /** 只检查权限，不通过 Shell/助手代用户授予权限。缺少权限时调用方必须拒绝该数据访问。 */
-    suspend fun ensure(access: Access): Boolean = permissionsOf(access).all(::has)
+    suspend fun ensure(access: Access): Boolean = allPermissionsGranted(permissionsOf(access), ::has)
 
     private companion object {
         val opsApplied = java.util.Collections.synchronizedSet(mutableSetOf<Access>())
