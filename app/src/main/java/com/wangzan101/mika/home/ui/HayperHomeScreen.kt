@@ -99,8 +99,17 @@ fun HayperHomeScreen(
             }
         }
 
+        Spacer(Modifier.height(18.dp))
+        Text("Try a prompt", color = HayperInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(9.dp))
+        PromptSuggestion("Explain a difficult topic simply", onClick = { onSendPrompt("Explain a difficult topic simply, with clear examples.") })
+        PromptSuggestion("Research an idea and summarize sources", onClick = { onSendPrompt("Research this idea and give me a concise, source-aware summary: ") })
+        PromptSuggestion("Help me build an app feature", onClick = { onSendPrompt("Help me design and implement an app feature. First clarify the requirements.") })
+
         Spacer(Modifier.height(24.dp))
-        Text("Your workspace", color = HayperInk, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text("Workspace preview", color = HayperInk, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(5.dp))
+        Text("Choose a studio to continue your work.", color = HayperMuted, fontSize = 13.sp)
         Spacer(Modifier.height(12.dp))
         FeatureRow("Web Search", "Research the web and explore sources", onOpenWebSearch)
         FeatureRow("Code Studio", "Build, explain and review code", onOpenCode)
@@ -117,6 +126,23 @@ fun HayperHomeScreen(
         Spacer(Modifier.height(24.dp))
         Text("Provider note: AI generation, live search and media tools need their supported provider or model to be connected.", color = HayperMuted, fontSize = 12.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun PromptSuggestion(text: String, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 15.dp, vertical = 13.dp),
+            color = HayperInk,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }
 
