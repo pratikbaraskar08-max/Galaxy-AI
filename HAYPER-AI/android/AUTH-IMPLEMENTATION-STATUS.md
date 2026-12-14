@@ -13,7 +13,11 @@
 
 ## Supabase project-side checks
 
-The HAYPER AI Supabase project is active. The profile creation trigger runs as a tightly scoped SECURITY DEFINER function with an empty search_path. Public client table grants have been restricted by migration `20261214130941_lock_down_client_table_privileges`: anonymous table access is revoked, authenticated users receive SELECT only on the four own-row RLS-protected tables, and app_roles/audit_events remain unavailable to client roles.
+The HAYPER AI Supabase project is active. The profile creation trigger runs as a tightly scoped SECURITY DEFINER function with an empty search_path.
+
+- Migration `20261214130941_lock_down_client_table_privileges` revokes anonymous table access and limits authenticated users to SELECT on four own-row RLS-protected tables. `app_roles` and `audit_events` remain unavailable to client roles.
+- Migration `20261214131219_lock_down_postgres_default_client_privileges` removes broad default table, sequence, and function grants for future objects created by the `postgres` migration role.
+- Supabase platform-owned default privileges for `supabase_admin` could not be changed with the connected database permissions; do not assume this separate platform role's defaults were altered.
 
 ## Owner configuration still required
 
