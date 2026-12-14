@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.hayper.app.data.AuthInputValidator
 
 private val Muted = Color(0xFF777386)
 private val Canvas = Color(0xFFF8F7FC)
@@ -50,8 +51,8 @@ fun SignInScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var createAccount by remember { mutableStateOf(false) }
-    val validEmail = email.trim().matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
-    val validPassword = password.length >= 8
+    val validEmail = AuthInputValidator.isValidEmail(email)
+    val validPassword = AuthInputValidator.isValidPassword(password)
 
     Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
         Column(

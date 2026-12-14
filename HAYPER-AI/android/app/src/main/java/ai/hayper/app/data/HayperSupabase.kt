@@ -26,4 +26,5 @@ object HayperSupabase {
     }
 
     const val REDIRECT_URL = "hayper://auth"
+    const val PASSWORD_RECOVERY_REDIRECT_URL = "hayper://auth?mode=recovery"
 }

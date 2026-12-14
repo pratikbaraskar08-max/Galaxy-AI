@@ -23,7 +23,9 @@ private class AndroidEncryptedStore(context: Context) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val payload = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-        preferences.edit().putString(name, Base64.encodeToString(payload, Base64.NO_WRAP)).apply()
+        check(preferences.edit().putString(name, Base64.encodeToString(payload, Base64.NO_WRAP)).commit()) {
+            "Could not persist encrypted authentication data"
+        }
     }
 
     @Synchronized
@@ -38,14 +40,14 @@ private class AndroidEncryptedStore(context: Context) {
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
             String(cipher.doFinal(encrypted), Charsets.UTF_8)
         } catch (_: Exception) {
-            preferences.edit().remove(name).apply()
+            preferences.edit().remove(name).commit()
             null
         }
     }
 
     @Synchronized
     fun remove(name: String) {
-        preferences.edit().remove(name).apply()
+        preferences.edit().remove(name).commit()
     }
 
     private fun getOrCreateKey(): SecretKey {

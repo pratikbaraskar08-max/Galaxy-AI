@@ -1,5 +1,7 @@
 package ai.hayper.app.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -8,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -15,17 +18,21 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import ai.hayper.app.data.AuthFlowEvents
 import ai.hayper.app.data.HayperSupabase
 import ai.hayper.app.ui.screens.DashboardScreen
 import ai.hayper.app.ui.screens.FeatureScreen
+import ai.hayper.app.ui.screens.PasswordRecoveryScreen
 import ai.hayper.app.ui.screens.SignInScreen
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private object Routes {
     const val SignIn = "sign-in"
     const val Dashboard = "dashboard"
+    const val PasswordRecovery = "password-recovery"
     const val Feature = "feature/{featureId}"
     const val FeatureArgument = "featureId"
 }
@@ -37,19 +44,13 @@ fun HayperNavigation() {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
     val authStatus by supabase.auth.sessionStatus.collectAsState()
+    val recoveryPending by AuthFlowEvents.passwordRecoveryPending.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     var authReady by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
-
-    fun openDashboard() {
-        navController.navigate(Routes.Dashboard) {
-            popUpTo(Routes.SignIn) { inclusive = true }
-            launchSingleTop = true
-        }
-    }
 
     fun showError(error: Exception) {
         feedback = when {
@@ -72,15 +73,28 @@ fun HayperNavigation() {
         }
     }
 
-    LaunchedEffect(authReady, authStatus, currentRoute) {
+    LaunchedEffect(authReady, authStatus, currentRoute, recoveryPending) {
         if (!authReady) return@LaunchedEffect
         val authenticated = supabase.auth.currentSessionOrNull() != null
-        if (authenticated && currentRoute == Routes.SignIn) {
-            openDashboard()
-        } else if (!authenticated && currentRoute != null && currentRoute != Routes.SignIn) {
-            navController.navigate(Routes.SignIn) {
-                popUpTo(navController.graph.id) { inclusive = true }
-                launchSingleTop = true
+        when {
+            authenticated && recoveryPending && currentRoute != Routes.PasswordRecovery -> {
+                navController.navigate(Routes.PasswordRecovery) {
+                    popUpTo(navController.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+            authenticated && !recoveryPending &&
+                (currentRoute == Routes.SignIn || currentRoute == Routes.PasswordRecovery) -> {
+                navController.navigate(Routes.Dashboard) {
+                    popUpTo(navController.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+            !authenticated && currentRoute != null && currentRoute != Routes.SignIn -> {
+                navController.navigate(Routes.SignIn) {
+                    popUpTo(navController.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
             }
         }
     }
@@ -100,12 +114,12 @@ fun HayperNavigation() {
                                 this.email = email
                                 this.password = password
                             }
-                            if (supabase.auth.currentSessionOrNull() != null) {
-                                openDashboard()
-                            } else {
+                            if (supabase.auth.currentSessionOrNull() == null) {
                                 feedback = "Please verify your email, then sign in."
                                 isError = false
                             }
+                        } catch (error: CancellationException) {
+                            throw error
                         } catch (error: Exception) {
                             showError(error)
                         } finally {
@@ -122,12 +136,12 @@ fun HayperNavigation() {
                                 this.email = email
                                 this.password = password
                             }
-                            if (supabase.auth.currentSessionOrNull() != null) {
-                                openDashboard()
-                            } else {
+                            if (supabase.auth.currentSessionOrNull() == null) {
                                 feedback = "Account request received. Check your email to verify the account before signing in."
                                 isError = false
                             }
+                        } catch (error: CancellationException) {
+                            throw error
                         } catch (error: Exception) {
                             showError(error)
                         } finally {
@@ -140,9 +154,40 @@ fun HayperNavigation() {
                         isLoading = true
                         feedback = null
                         try {
-                            supabase.auth.resetPasswordForEmail(email, redirectUrl = HayperSupabase.REDIRECT_URL)
+                            supabase.auth.resetPasswordForEmail(
+                                email,
+                                redirectUrl = HayperSupabase.PASSWORD_RECOVERY_REDIRECT_URL
+                            )
                             feedback = "If this email is registered, a password reset link has been sent."
                             isError = false
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            showError(error)
+                        } finally {
+                            isLoading = false
+                        }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.PasswordRecovery) {
+            PasswordRecoveryScreen(
+                isLoading = isLoading,
+                feedback = feedback,
+                isError = isError,
+                onUpdatePassword = { newPassword ->
+                    scope.launch {
+                        isLoading = true
+                        feedback = null
+                        try {
+                            supabase.auth.updateUser { password = newPassword }
+                            AuthFlowEvents.clearPasswordRecovery(context)
+                            feedback = "Password updated successfully."
+                            isError = false
+                        } catch (error: CancellationException) {
+                            throw error
                         } catch (error: Exception) {
                             showError(error)
                         } finally {
@@ -154,21 +199,24 @@ fun HayperNavigation() {
         }
 
         composable(Routes.Dashboard) {
-            DashboardScreen(
-                onOpenFeature = { featureId -> navController.navigate("feature/$featureId") },
-                onSignOut = {
-                    scope.launch {
-                        try {
-                            supabase.auth.signOut()
-                        } finally {
-                            navController.navigate(Routes.SignIn) {
-                                popUpTo(navController.graph.id) { inclusive = true }
-                                launchSingleTop = true
+            if (supabase.auth.currentSessionOrNull() != null && !recoveryPending) {
+                DashboardScreen(
+                    onOpenFeature = { featureId -> navController.navigate("feature/$featureId") },
+                    onSignOut = {
+                        scope.launch {
+                            try {
+                                supabase.auth.signOut()
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                showError(error)
                             }
                         }
                     }
-                }
-            )
+                )
+            } else {
+                Box(Modifier.fillMaxSize())
+            }
         }
 
         composable(
@@ -177,10 +225,14 @@ fun HayperNavigation() {
                 type = NavType.StringType
             })
         ) { entry ->
-            FeatureScreen(
-                featureId = entry.arguments?.getString(Routes.FeatureArgument).orEmpty(),
-                onBack = { navController.popBackStack() }
-            )
+            if (supabase.auth.currentSessionOrNull() != null && !recoveryPending) {
+                FeatureScreen(
+                    featureId = entry.arguments?.getString(Routes.FeatureArgument).orEmpty(),
+                    onBack = { navController.popBackStack() }
+                )
+            } else {
+                Box(Modifier.fillMaxSize())
+            }
         }
     }
 }
