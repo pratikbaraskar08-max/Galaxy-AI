@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">Dữ liệu điện thoại</string>
+    <string name="phone_data_needs_helper">Không tự động cấp quyền: chỉ bật những quyền truy cập dữ liệu điện thoại bạn thực sự cần trong phần cài đặt Android.</string>
     <string name="phone_data_access_sms">Tin nhắn</string>
     <string name="phone_data_access_calllog">Nhật ký cuộc gọi</string>
     <string name="phone_data_access_contacts">Danh bạ</string>
