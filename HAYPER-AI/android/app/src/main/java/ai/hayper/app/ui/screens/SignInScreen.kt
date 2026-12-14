@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -40,73 +39,80 @@ private val Ink = Color(0xFF191627)
 private val Purple = Color(0xFF6D4AFF)
 
 @Composable
-fun SignInScreen(onPreviewDashboard: () -> Unit) {
+fun SignInScreen(
+    isLoading: Boolean,
+    feedback: String?,
+    isError: Boolean,
+    onSignIn: (String, String) -> Unit,
+    onSignUp: (String, String) -> Unit,
+    onForgotPassword: (String) -> Unit
+) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var createAccount by remember { mutableStateOf(false) }
+    val validEmail = email.trim().matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+    val validPassword = password.length >= 8
 
     Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 26.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
-                modifier = Modifier
-                    .size(76.dp)
-                    .background(Purple, RoundedCornerShape(25.dp)),
+                modifier = Modifier.size(76.dp).background(Purple, RoundedCornerShape(25.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.SmartToy,
-                    contentDescription = "HAYPER AI",
-                    tint = Color.White,
-                    modifier = Modifier.size(43.dp)
-                )
+                Icon(Icons.Default.SmartToy, contentDescription = "HAYPER AI", tint = Color.White, modifier = Modifier.size(43.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text("HAYPER AI", fontSize = 29.sp, fontWeight = FontWeight.Bold, color = Ink)
             Text("Your AI workspace", color = Muted, fontSize = 14.sp)
-            Spacer(Modifier.height(36.dp))
-            Text(
-                if (createAccount) "Create your account" else "Welcome back",
-                fontSize = 23.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                "Sign in securely to continue",
-                color = Muted,
-                modifier = Modifier.padding(top = 7.dp, bottom = 22.dp)
-            )
+            Spacer(Modifier.height(30.dp))
+            Text(if (createAccount) "Create your account" else "Welcome back", fontSize = 23.sp, fontWeight = FontWeight.SemiBold)
+            Text("Sign in securely to continue", color = Muted, modifier = Modifier.padding(top = 7.dp, bottom = 22.dp))
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { email = it.trimStart() },
                 label = { Text("Email address") },
                 singleLine = true,
+                enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { Text("Password (minimum 8 characters)") },
                 singleLine = true,
+                enabled = !isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(18.dp))
+            if (feedback != null) {
+                Text(
+                    feedback,
+                    color = if (isError) Color(0xFFB3261E) else Color(0xFF287A43),
+                    fontSize = 12.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                )
+            }
+            Spacer(Modifier.height(16.dp))
             Button(
-                onClick = { },
-                enabled = false,
+                onClick = { if (createAccount) onSignUp(email.trim(), password) else onSignIn(email.trim(), password) },
+                enabled = !isLoading && validEmail && validPassword,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text(if (createAccount) "Create account" else "Sign in")
+                Text(if (isLoading) "Please wait..." else if (createAccount) "Create account" else "Sign in")
             }
-            TextButton(onClick = { createAccount = !createAccount }) {
+            TextButton(onClick = { createAccount = !createAccount }, enabled = !isLoading) {
                 Text(if (createAccount) "Already have an account? Sign in" else "Create a new account")
+            }
+            if (!createAccount) {
+                TextButton(onClick = { onForgotPassword(email.trim()) }, enabled = !isLoading && validEmail) {
+                    Text("Forgot password?")
+                }
             }
             OutlinedButton(
                 onClick = { },
@@ -114,21 +120,14 @@ fun SignInScreen(onPreviewDashboard: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Icon(Icons.Default.AccountCircle, contentDescription = null)
-                Text("Continue with Google", modifier = Modifier.padding(start = 9.dp))
+                Text("Google sign-in — setup pending")
             }
             Text(
-                "Real sign-in is not enabled yet. Connect the authentication backend before accepting accounts.",
+                "Google sign-in will be enabled after its official OAuth provider setup.",
                 color = Muted,
                 fontSize = 11.sp,
-                modifier = Modifier.padding(top = 15.dp)
+                modifier = Modifier.padding(top = 12.dp)
             )
-            TextButton(
-                onClick = onPreviewDashboard,
-                modifier = Modifier.padding(top = 4.dp)
-            ) {
-                Text("Preview dashboard (not signed in)")
-            }
         }
     }
 }
