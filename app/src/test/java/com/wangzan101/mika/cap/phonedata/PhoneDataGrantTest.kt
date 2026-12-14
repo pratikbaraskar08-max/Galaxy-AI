@@ -47,9 +47,12 @@ class PhoneDataGrantTest {
         }
     }
 
-    @Test fun missingRuntimePermissionsAreGrantedEveryTime() {
-        val cmds = grantCommands(own, 0, listOf(GET_INSTALLED_APPS), emptyList(), opsApplied = true, recheck = false)
-        assertEquals(listOf("pm grant --user 0 $own $GET_INSTALLED_APPS"), cmds)
-        assertTrue(grantCommands(own, 0, emptyList(), emptyList(), opsApplied = false, recheck = true).isEmpty())
+    @Test fun phoneDataAccessFailsClosedWhenAnyRequiredPermissionIsMissing() {
+        assertTrue(allPermissionsGranted(listOf("sms.read", "sms.send")) { it.startsWith("sms.") })
+        assertEquals(false, allPermissionsGranted(listOf("sms.read", "sms.send")) { it == "sms.read" })
+    }
+
+    @Test fun emptyPermissionSetDoesNotRequestAnyGrant() {
+        assertTrue(allPermissionsGranted(emptyList()) { false })
     }
 }
