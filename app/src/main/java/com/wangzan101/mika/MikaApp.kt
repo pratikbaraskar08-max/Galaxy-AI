@@ -93,6 +93,11 @@ import kotlinx.coroutines.launch
 class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
     com.wangzan101.mika.settings.VoiceSettings.Owner {
+
+    override fun attachBaseContext(base: android.content.Context) {
+        AppLanguage.ensureDefaultEnglish(base)
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** 比页面长寿的作用域:页面销毁后仍要跑完的收尾(如通话转写写回)放这里。 */
@@ -771,6 +776,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        // HAYPER AI app navigation and dashboard start in English; users can change this in Language settings.
+        AppLanguage.ensureDefaultEnglish(this)
         // 冷启动度量:主线程上每一步的耗时,走完记进诊断信息(见 StartupTimer)
         val t = com.wangzan101.mika.diag.StartupTimer()
         // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩

@@ -214,23 +214,11 @@ internal fun languageHint(l: AppLanguage, ui: Locale): String? {
 
 /** 语言的名字:每种语言总用它自己的写法(日本語、Español…),「跟随系统」按当前语言写。 */
 @Composable
-fun languageLabel(l: AppLanguage): String = stringResource(
-    when (l) {
-        AppLanguage.System -> R.string.language_system
-        AppLanguage.SimplifiedChinese -> R.string.language_simplified_chinese
-        AppLanguage.TraditionalChinese -> R.string.language_traditional_chinese
-        AppLanguage.Arabic -> R.string.language_arabic
-        AppLanguage.Persian -> R.string.language_persian
-        AppLanguage.English -> R.string.language_english
-        AppLanguage.Japanese -> R.string.language_japanese
-        AppLanguage.Korean -> R.string.language_korean
-        AppLanguage.Spanish -> R.string.language_spanish
-        AppLanguage.Portuguese -> R.string.language_portuguese
-        AppLanguage.Russian -> R.string.language_russian
-        AppLanguage.Indonesian -> R.string.language_indonesian
-        AppLanguage.Turkish -> R.string.language_turkish
-        AppLanguage.Vietnamese -> R.string.language_vietnamese
-    },
-)
+fun languageLabel(l: AppLanguage): String {
+    if (l == AppLanguage.System) return stringResource(R.string.language_system)
+    val tag = requireNotNull(l.tag)
+    val locale = Locale.forLanguageTag(tag)
+    return locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
+}
 
 // ---------- 隐私与数据 ----------

@@ -19,6 +19,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -46,6 +47,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.lifecycleScope
+import com.wangzan101.mika.account.HayperEmailSession
+import com.wangzan101.mika.account.HayperEmailSessionStore
+import com.wangzan101.mika.account.HayperAuthDefaults
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
@@ -212,6 +216,59 @@ class MainActivity : ComponentActivity() {
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
         setContent {
+            // Public HAYPER AI guest preference is local; account tokens are encrypted with Android Keystore.
+            val accountPrefs = remember { getSharedPreferences("hayper_public_account", Context.MODE_PRIVATE) }
+            val emailSessionStore = remember { HayperEmailSessionStore(this@MainActivity) }
+            val accountScope = rememberCoroutineScope()
+            var guestMode by rememberSaveable { mutableStateOf(accountPrefs.getBoolean("guest_mode", false)) }
+            var emailSession by remember { mutableStateOf<HayperEmailSession?>(null) }
+            var restoringEmailSession by remember { mutableStateOf(true) }
+
+            LaunchedEffect(emailSessionStore) {
+                val savedSession = runCatching { emailSessionStore.load() }.getOrNull()
+                if (savedSession != null) {
+                    try {
+                        val refreshed = HayperAuthDefaults.emailOtpClient.refreshSession(savedSession)
+                        val account = HayperAuthDefaults.accountApiClient.getMyAccount(refreshed.accessToken)
+                        check(account.user.id == refreshed.userId) { "Signed-in account identity did not match." }
+                        emailSessionStore.save(refreshed)
+                        emailSession = refreshed
+                    } catch (_: Exception) {
+                        // Keep encrypted credentials on transient network failures; retry on the next launch.
+                    }
+                }
+                restoringEmailSession = false
+            }
+
+            if (!guestMode && emailSession == null && restoringEmailSession) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (!guestMode && emailSession == null) {
+                com.wangzan101.mika.account.ui.PublicAccountScreen(
+                    onContinueAsGuest = {
+                        accountPrefs.edit().putBoolean("guest_mode", true).apply()
+                        guestMode = true
+                    },
+                    onAuthenticated = { session ->
+                        accountScope.launch {
+                            try {
+                                val account = HayperAuthDefaults.accountApiClient.getMyAccount(session.accessToken)
+                                check(account.user.id == session.userId) { "Signed-in account identity did not match." }
+                                emailSessionStore.save(session)
+                                emailSession = session
+                            } catch (error: Exception) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    error.message ?: "Could not verify your account. Please try again.",
+                                    Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
@@ -237,8 +294,15 @@ class MainActivity : ComponentActivity() {
                         onTeachOpened = { openTeach = false },
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
+                        onPublicLogout = {
+                            accountScope.launch { emailSessionStore.clear() }
+                            accountPrefs.edit().putBoolean("guest_mode", false).apply()
+                            guestMode = false
+                            emailSession = null
+                        },
                     )
                 }
+            }
             }
         }
     }
@@ -547,6 +611,7 @@ private fun MikaRoot(
     onTeachOpened: () -> Unit,
     requestedCallStandby: Boolean = false,
     onCallStandbyOpened: () -> Unit = {},
+    onPublicLogout: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
@@ -1068,6 +1133,7 @@ private fun MikaRoot(
                 conversationTitle = { ConversationStore.shared(context).title(it) },
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
+                onLogout = onPublicLogout,
                 onAbout = { openFromSidebar(Route.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,

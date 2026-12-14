@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">HAYPER AI</title><desc id="desc">Monochrome black and white HAYPER AI logo with an orbital AI knot and microphone waveform.</desc>
+<defs>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#d8d8de"/><stop offset="1" stop-color="#fff"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#777"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="10" y="10" width="492" height="492" rx="82" fill="#050507" stroke="url(#edge)" stroke-width="5"/>
+<g fill="none" stroke="url(#silver)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M170 214V145a86 86 0 0 1 172 0v69"/>
+ <path d="M342 214v69a86 86 0 0 1-172 0v-69"/>
+ <path d="M170 214h172"/>
+ <path d="M93 252c47-104 266-154 329-65 54 77-70 174-223 174-69 0-114-22-128-55" stroke-width="13"/>
+</g>
+<g fill="url(#silver)">
+ <rect x="244" y="314" width="24" height="56" rx="12"/>
+ <path d="M226 344a30 30 0 0 0 60 0h-10a20 20 0 0 1-40 0z"/>
+ <rect x="253" y="366" width="6" height="13" rx="3"/>
+ <rect x="238" y="378" width="36" height="6" rx="3"/>
+</g>
+<g stroke="url(#silver)" stroke-width="7" stroke-linecap="round">
+ <path d="M125 342v18M144 329v43M163 337v28M182 322v58M201 337v28M311 337v28M330 322v58M349 337v28M368 329v43M387 342v18"/>
+</g>
+<path d="M80 404h352" stroke="#777" stroke-width="2"/>
+<text x="256" y="453" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="39" font-weight="800" letter-spacing="1">HAYPER AI</text>
+<text x="256" y="478" text-anchor="middle" fill="#c9c9cf" font-family="Arial,Helvetica,sans-serif" font-size="11" letter-spacing="3">CHAT  •  SEARCH  •  CREATE  •  MORE</text>
+</svg>

@@ -39,8 +39,8 @@ jobs:
         with:
           name: core-test-results
           path: |
-            core/build/test-results/test
-            core/build/reports/tests/test
+            core/build/test-results/
+            core/build/reports/tests/
           retention-days: 7
           if-no-files-found: ignore
 
