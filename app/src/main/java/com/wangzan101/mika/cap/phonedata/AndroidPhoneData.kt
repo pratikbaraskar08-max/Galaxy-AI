@@ -41,7 +41,7 @@ class AndroidPhoneData(
         "app_usage", "app_storage" -> Access.Usage
         "apps" -> Access.Apps
         "device_status" -> Access.Phone
-        "system_setting" -> Access.Settings
+        "system_setting" -> if (writing) Access.SettingsWrite else Access.SettingsRead
         else -> Access.None
     }
 
@@ -76,6 +76,7 @@ class AndroidPhoneData(
         val granted = when {
             healthPermissions != null -> healthPermissions.isNotEmpty() && shell.ensurePermissions(healthPermissions)
             access == Access.Location -> shell.ensureAnyPermission(shell.permissionsOf(access))
+            access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
             else -> shell.ensure(access)
         }
         if (!granted) {
