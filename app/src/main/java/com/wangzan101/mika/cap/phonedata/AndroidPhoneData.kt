@@ -79,6 +79,7 @@ class AndroidPhoneData(
             access == Access.Location || access == Access.MediaImages -> shell.ensureAnyPermission(shell.permissionsOf(access))
             access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
             access == Access.MediaFiles -> shell.hasAllFilesAccess()
+            access == Access.SettingsSystemWrite -> shell.hasWriteSettingsAccess()
             // Privileged helper availability is not proof of per-operation user consent.
             // Until an explicit, revocable grant is verified at execution time, fail closed
             // and require Android to report the corresponding permission as granted.
