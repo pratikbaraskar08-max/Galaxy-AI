@@ -19,10 +19,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
 data class HayperAgentStep(val title: String, val detail: String)
+data class HayperAgentProposal(val title: String, val reason: String, val riskLevel: String)
 data class HayperAgentPlan(
     val summary: String,
     val steps: List<HayperAgentStep>,
     val approvalsRequired: List<String>,
+    val proposedActions: List<HayperAgentProposal>,
     val note: String
 )
 
@@ -62,11 +64,25 @@ object HayperAgentApi {
         val approvals = plan["approvals_required"]?.let { element ->
             runCatching { element.jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull()
         }.orEmpty()
+        val proposedActions = plan["proposed_actions"]?.let { element ->
+            runCatching {
+                element.jsonArray.map { item ->
+                    val obj = item.jsonObject
+                    val risk = obj["risk_level"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                    HayperAgentProposal(
+                        obj["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        obj["reason"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        if (risk in listOf("low", "medium", "high")) risk else "medium"
+                    )
+                }
+            }.getOrNull()
+        }.orEmpty()
         if (steps.isEmpty()) throw IllegalStateException("The Agent returned no actionable steps.")
         return HayperAgentPlan(
             summary = plan["summary"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             steps = steps,
             approvalsRequired = approvals,
+            proposedActions = proposedActions,
             note = plan["note"]?.jsonPrimitive?.contentOrNull.orEmpty()
         )
     }
