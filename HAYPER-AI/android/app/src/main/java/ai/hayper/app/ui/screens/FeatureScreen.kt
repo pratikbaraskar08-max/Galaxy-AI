@@ -22,10 +22,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.hayper.app.data.FeatureCatalog
+import ai.hayper.app.ui.screens.ChatScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeatureScreen(featureId: String, onBack: () -> Unit) {
+fun FeatureScreen(
+    featureId: String,
+    initialPrompt: String = "",
+    getAccessToken: suspend () -> String? = { null },
+    onBack: () -> Unit
+) {
+    if (featureId == "ai-chat") {
+        ChatScreen(initialPrompt = initialPrompt, getAccessToken = getAccessToken, onBack = onBack)
+        return
+    }
     val feature = FeatureCatalog.find(featureId)
     Scaffold(
         topBar = {
