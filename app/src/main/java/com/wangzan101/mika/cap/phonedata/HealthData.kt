@@ -43,7 +43,9 @@ internal class HealthData(private val context: Context) {
     companion object {
         private val types = listOf("STEPS", "HEART_RATE", "SLEEP", "DISTANCE", "ACTIVE_CALORIES_BURNED", "TOTAL_CALORIES_BURNED", "WEIGHT", "EXERCISE")
         private val writable = setOf("STEPS", "DISTANCE", "ACTIVE_CALORIES_BURNED", "WEIGHT")
-        val permissions: List<String> = types.map { "android.permission.health.READ_$it" } + writable.map { "android.permission.health.WRITE_$it" }
+        val readPermissions: List<String> = types.map { "android.permission.health.READ_$it" }
+        val writePermissions: List<String> = writable.map { "android.permission.health.WRITE_$it" }
+        val permissions: List<String> = readPermissions + writePermissions
     }
 
     suspend fun read(args: JsonObject): JsonObject {
