@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.MikaTextField
 
 private val HayperPurple = Color(0xFF6750A4)
 private val HayperInk = Color(0xFF24212B)
@@ -76,14 +76,13 @@ fun HayperHomeScreen(
                 Spacer(Modifier.height(16.dp))
                 MikaButton(text = "Open AI Chat", onClick = onOpenChat, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                MikaTextField(
                     value = prompt,
                     onValueChange = { prompt = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Message HAYPER AI...") },
                     minLines = 2,
                     maxLines = 5,
-                    shape = RoundedCornerShape(16.dp),
                 )
                 Spacer(Modifier.height(10.dp))
                 MikaButton(
