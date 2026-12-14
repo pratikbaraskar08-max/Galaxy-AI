@@ -76,7 +76,7 @@ class AndroidPhoneData(
         val access = if (kind == "media") requiredMediaAccess(args) else accessFor(kind, writing)
         val granted = when {
             healthPermissions != null -> healthPermissions.isNotEmpty() && shell.ensurePermissions(healthPermissions)
-            access == Access.Location -> shell.ensureAnyPermission(shell.permissionsOf(access))
+            access == Access.Location || access == Access.MediaImages -> shell.ensureAnyPermission(shell.permissionsOf(access))
             access == Access.Usage -> shell.hasUsageAccess() && shell.ensure(access)
             access == Access.MediaFiles -> shell.hasAllFilesAccess()
             else -> shell.ensure(access)
@@ -152,7 +152,7 @@ class AndroidPhoneData(
     /** 设置页显示:每组是否已有全部权限。 */
     fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a ->
         a.name to when (a) {
-            Access.Location -> shell.permissionsOf(a).any(shell::has)
+            Access.Location, Access.MediaImages -> shell.permissionsOf(a).any(shell::has)
             Access.Usage -> shell.hasUsageAccess() && shell.permissionsOf(a).all(shell::has)
             Access.MediaFiles -> shell.hasAllFilesAccess()
             else -> shell.permissionsOf(a).all(shell::has)
