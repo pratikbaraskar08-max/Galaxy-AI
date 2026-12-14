@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">Data ponsel</string>
+    <string name="phone_data_needs_helper">Tidak ada akses otomatis: aktifkan hanya izin data ponsel yang benar-benar Anda perlukan di setelan Android.</string>
     <string name="phone_data_access_sms">SMS</string>
     <string name="phone_data_access_calllog">Log panggilan</string>
     <string name="phone_data_access_contacts">Kontak</string>
