@@ -41,7 +41,7 @@ internal enum class Access(val permissions: List<String>, val vendorPermissions:
     ContactsWrite(listOf(Manifest.permission.WRITE_CONTACTS)),
     CalendarRead(listOf(Manifest.permission.READ_CALENDAR)),
     CalendarWrite(listOf(Manifest.permission.WRITE_CALENDAR)),
-    MediaImages(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaImages(if (Build.VERSION.SDK_INT >= 34) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VISUAL_USER_SELECTED") else if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     MediaVideo(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_VIDEO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     MediaAudio(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
     MediaAll(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
