@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">スマホのデータ</string>
+    <string name="phone_data_needs_helper">自動アクセスは許可されません。Android の設定で必要な電話データ権限だけを有効にしてください。</string>
     <string name="phone_data_access_sms">SMS</string>
     <string name="phone_data_access_calllog">通話履歴</string>
     <string name="phone_data_access_contacts">連絡先</string>
