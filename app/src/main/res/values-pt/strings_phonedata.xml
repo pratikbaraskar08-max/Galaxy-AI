@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">Dados do telefone</string>
+    <string name="phone_data_needs_helper">Sem acesso automático: ative apenas as permissões de dados do telefone de que precisa nas definições do Android.</string>
     <string name="phone_data_access_sms">SMS</string>
     <string name="phone_data_access_calllog">Registro de chamadas</string>
     <string name="phone_data_access_contacts">Contatos</string>
