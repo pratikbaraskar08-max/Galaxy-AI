@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,13 +46,13 @@ private fun HayperTheme(content: @Composable () -> Unit) {
 
 @Composable
 private fun HayperRoot() {
-    var signedIn by remember { mutableStateOf(false) }
-    if (signedIn) Dashboard(onSignOut = { signedIn = false })
-    else SignInScreen(onContinue = { signedIn = true })
+    var previewDashboard by remember { mutableStateOf(false) }
+    if (previewDashboard) Dashboard(onSignOut = { previewDashboard = false })
+    else SignInScreen(onPreview = { previewDashboard = true })
 }
 
 @Composable
-private fun SignInScreen(onContinue: () -> Unit) {
+private fun SignInScreen(onPreview: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var createAccount by remember { mutableStateOf(false) }
@@ -78,26 +79,30 @@ private fun SignInScreen(onContinue: () -> Unit) {
             OutlinedTextField(password, { password = it }, label = { Text("Password") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(18.dp))
             Button(
-                onClick = onContinue,
-                enabled = email.contains("@") && password.length >= 8,
+                onClick = { },
+                enabled = false,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(16.dp)
             ) { Text(if (createAccount) "Create account" else "Sign in") }
             TextButton(onClick = { createAccount = !createAccount }) {
                 Text(if (createAccount) "Already have an account? Sign in" else "Create a new account")
             }
-            OutlinedButton(onClick = { }, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) {
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(16.dp)) {
                 Icon(Icons.Default.AccountCircle, null)
                 Spacer(Modifier.width(9.dp))
                 Text("Continue with Google")
             }
-            Text("Authentication provider connection is required before real accounts can be activated.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 15.dp))
+            Text("Real sign-in is not enabled yet. Connect the authentication backend before accepting accounts.", color = Muted, fontSize = 11.sp, modifier = Modifier.padding(top = 15.dp))
+            TextButton(onClick = onPreview, modifier = Modifier.padding(top = 4.dp)) {
+                Text("Preview dashboard (not signed in)")
+            }
         }
     }
 }
 
 private data class ToolItem(val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Dashboard(onSignOut: () -> Unit) {
     val tools = listOf(
