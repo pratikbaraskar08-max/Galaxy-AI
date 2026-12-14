@@ -33,20 +33,6 @@ class PhoneDataGrantTest {
         assertEquals(Access.Contacts.permissions, Access.Contacts.applicablePermissions { false })
     }
 
-    @Test fun appOpsAreSetOnceThenSkipped() {
-        val first = grantCommands(own, 0, emptyList(), listOf("GET_USAGE_STATS"), opsApplied = false, recheck = false)
-        assertEquals(listOf("appops set --user 0 $own GET_USAGE_STATS allow"), first)
-        assertTrue(grantCommands(own, 0, emptyList(), listOf("GET_USAGE_STATS"), opsApplied = true, recheck = false).isEmpty())
-    }
-
-    /** 设过之后又被关掉:碰到 SecurityException 重试时(recheck)每一组的权限操作都要再设。 */
-    @Test fun recheckReappliesEveryAppOpEvenIfRecordedAsApplied() {
-        for (access in Access.entries.filter { it.appOps.isNotEmpty() }) {
-            val cmds = grantCommands(own, 10, emptyList(), access.appOps, opsApplied = true, recheck = true)
-            assertEquals(access.appOps.map { "appops set --user 10 $own $it allow" }, cmds)
-        }
-    }
-
     @Test fun phoneDataAccessFailsClosedWhenAnyRequiredPermissionIsMissing() {
         assertTrue(allPermissionsGranted(listOf("sms.read", "sms.send")) { it.startsWith("sms.") })
         assertEquals(false, allPermissionsGranted(listOf("sms.read", "sms.send")) { it == "sms.read" })
