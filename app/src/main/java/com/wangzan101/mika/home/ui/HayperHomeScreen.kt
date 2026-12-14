@@ -173,9 +173,9 @@ fun HayperHomeScreen(
         Spacer(Modifier.height(18.dp))
         Text("Try a prompt", color = HayperInk, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(9.dp))
-        PromptSuggestion("Explain a difficult topic simply", onClick = { onSendPrompt("Explain a difficult topic simply, with clear examples.") })
-        PromptSuggestion("Research an idea and summarize sources", onClick = { onSendPrompt("Research this idea and give me a concise, source-aware summary: ") })
-        PromptSuggestion("Help me build an app feature", onClick = { onSendPrompt("Help me design and implement an app feature. First clarify the requirements.") })
+        PromptSuggestion("Explain a difficult topic simply", onClick = { prompt = "Explain a difficult topic simply, with clear examples." })
+        PromptSuggestion("Research an idea and summarize sources", onClick = { prompt = "Research this idea and give me a concise, source-aware summary: " })
+        PromptSuggestion("Help me build an app feature", onClick = { prompt = "Help me design and implement an app feature. First clarify the requirements." })
 
         Spacer(Modifier.height(24.dp))
         Text("Workspace preview", color = HayperInk, fontSize = 19.sp, fontWeight = FontWeight.Bold)
