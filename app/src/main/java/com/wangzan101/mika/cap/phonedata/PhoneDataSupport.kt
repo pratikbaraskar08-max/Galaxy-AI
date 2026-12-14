@@ -30,21 +30,25 @@ import java.time.format.DateTimeFormatter
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
 internal enum class Access(val permissions: List<String>, val vendorPermissions: List<String> = emptyList()) {
-    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS)),
-    CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
-    Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
-    Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
-    Media(
-        if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO")
-        else listOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-    ),
-    Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_BACKGROUND_LOCATION)),
+    SmsRead(listOf(Manifest.permission.READ_SMS)),
+    SmsSend(listOf(Manifest.permission.SEND_SMS)),
+    SmsWrite(listOf("android.permission.WRITE_SMS")),
+    CallLogRead(listOf(Manifest.permission.READ_CALL_LOG)),
+    CallLogWrite(listOf(Manifest.permission.WRITE_CALL_LOG)),
+    ContactsRead(listOf(Manifest.permission.READ_CONTACTS)),
+    ContactsWrite(listOf(Manifest.permission.WRITE_CONTACTS)),
+    CalendarRead(listOf(Manifest.permission.READ_CALENDAR)),
+    CalendarWrite(listOf(Manifest.permission.WRITE_CALENDAR)),
+    MediaImages(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaVideo(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_VIDEO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaAudio(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    MediaAll(if (Build.VERSION.SDK_INT >= 33) listOf("android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.READ_MEDIA_AUDIO") else listOf(Manifest.permission.READ_EXTERNAL_STORAGE)),
+    Location(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)),
     Usage(emptyList(), APP_LIST_PERMISSIONS),
     /** 已装应用列表:安卓原版靠清单里的 QUERY_ALL_PACKAGES;有的系统另要用户授「读取应用列表」。 */
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
     Settings(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
-    Health(HealthData.permissions),
     None(emptyList());
 }
 
@@ -58,6 +62,10 @@ internal fun Access.applicablePermissions(defined: (String) -> Boolean): List<St
 /** Fail-closed gate: every required permission must already be granted by Android. */
 internal fun allPermissionsGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
     permissions.all(has)
+
+/** A location fix needs either coarse or fine access; background access is not needed for a foreground lookup. */
+internal fun anyPermissionGranted(permissions: List<String>, has: (String) -> Boolean): Boolean =
+    permissions.any(has)
 
 /**
  * 已装应用列表只看得到 Mika 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
@@ -111,7 +119,13 @@ internal class ShellBroker(
     fun permissionsOf(access: Access) = access.applicablePermissions(::defined)
 
     /** 只检查权限，不通过 Shell/助手代用户授予权限。缺少权限时调用方必须拒绝该数据访问。 */
-    suspend fun ensure(access: Access): Boolean = allPermissionsGranted(permissionsOf(access), ::has)
+    suspend fun ensure(access: Access): Boolean = ensurePermissions(permissionsOf(access))
+
+    /** Checks only the permissions required by this exact operation; never grants them. */
+    suspend fun ensurePermissions(permissions: List<String>): Boolean = allPermissionsGranted(permissions, ::has)
+
+    /** Some operations (foreground location) accept any one permission in a set. */
+    suspend fun ensureAnyPermission(permissions: List<String>): Boolean = anyPermissionGranted(permissions, ::has)
 
     private companion object {
         val definedPermissions = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
