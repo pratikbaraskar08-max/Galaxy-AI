@@ -10,6 +10,7 @@
 - Recovery state survives app restarts and blocks normal dashboard navigation until the password is updated.
 - Generic authentication errors; cancellation exceptions are not swallowed.
 - Unit tests cover email/password input validation and confirmation matching.
+- Google sign-in button now invokes Supabase Kotlin SDK's Google provider flow and returns through the configured Android deep link. This is code-wired, not yet live-verified.
 
 ## Supabase project-side checks
 
@@ -21,20 +22,25 @@ The HAYPER AI Supabase project is active. The profile creation trigger runs as a
 
 ## Owner configuration still required
 
-In Supabase Dashboard → Authentication → URL Configuration, add both exact Additional Redirect URLs:
+In Supabase Dashboard → Authentication → URL Configuration, ensure both exact Additional Redirect URLs are present:
 
 - `hayper://auth`
 - `hayper://auth?mode=recovery`
 
-In Authentication → Sign In / Providers, verify Email is enabled and email confirmation is enabled. Supabase-hosted projects enable email/password by default and require email confirmation by default, but the live project setting must be checked.
+Keep Site URL as the project's canonical website URL (not the mobile deep link). Verify Email provider is enabled and email confirmation policy is as intended.
 
-Google OAuth is intentionally not enabled in the app yet. Configure the Google provider in Supabase only after the owner creates OAuth credentials in Google Cloud Console. Use the exact callback URI shown by the Supabase Google provider screen. Never share a Google account password or place OAuth client secrets in the Android app.
+Google OAuth requires owner-created credentials:
+
+1. Create a Google OAuth client for a Web application in Google Cloud Console.
+2. Add the exact Supabase callback URL shown on Supabase Authentication → Sign In / Providers → Google to the Google OAuth client's Authorized redirect URIs.
+3. Enter the Web Client ID and Client Secret in Supabase's Google provider settings. Do not place the client secret in the Android app or share it in chat.
+4. Enable Google provider and test the official browser consent flow on a physical Android device.
 
 ## Remaining validation before Task 3 can be marked complete
 
 - Verify live Supabase Email provider and redirect URL settings.
-- Configure Google OAuth credentials and test the official browser consent flow.
-- Install the generated debug APK on a physical Android device and test sign-up, email confirmation deep link, sign-in, session persistence, sign-out, reset email, and password recovery.
+- Complete Google OAuth provider setup and test the browser consent/deep-link callback.
+- Install the generated debug APK on a physical Android device and test sign-up, email confirmation deep link, sign-in, Google sign-in, session persistence, sign-out, reset email, and password recovery.
 - Re-run the build and tests after any fixes.
 
 ## Security Advisor note

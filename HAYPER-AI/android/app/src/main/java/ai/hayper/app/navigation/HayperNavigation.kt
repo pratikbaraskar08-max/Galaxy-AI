@@ -25,6 +25,7 @@ import ai.hayper.app.ui.screens.FeatureScreen
 import ai.hayper.app.ui.screens.PasswordRecoveryScreen
 import ai.hayper.app.ui.screens.SignInScreen
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -145,6 +146,21 @@ fun HayperNavigation() {
                                 feedback = "Account request received. Check your email to verify the account before signing in."
                                 isError = false
                             }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            showError(error)
+                        } finally {
+                            isLoading = false
+                        }
+                    }
+                },
+                onGoogleSignIn = {
+                    scope.launch {
+                        isLoading = true
+                        feedback = null
+                        try {
+                            supabase.auth.signInWith(Google)
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {

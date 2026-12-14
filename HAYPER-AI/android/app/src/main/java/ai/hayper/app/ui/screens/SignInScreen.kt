@@ -46,7 +46,8 @@ fun SignInScreen(
     isError: Boolean,
     onSignIn: (String, String) -> Unit,
     onSignUp: (String, String) -> Unit,
-    onForgotPassword: (String) -> Unit
+    onForgotPassword: (String) -> Unit,
+    onGoogleSignIn: () -> Unit
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -133,15 +134,15 @@ fun SignInScreen(
                 }
             }
             OutlinedButton(
-                onClick = { },
-                enabled = false,
+                onClick = onGoogleSignIn,
+                enabled = !isLoading,
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Google sign-in — setup pending")
+                Text(if (isLoading) "Please wait..." else "Continue with Google")
             }
             Text(
-                "Google sign-in will be enabled after its official OAuth provider setup.",
+                "Google sign-in opens Google's official consent page. Provider setup is required in Supabase.",
                 color = Muted,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(top = 12.dp)
