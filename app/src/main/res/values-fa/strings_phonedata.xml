@@ -17,5 +17,4 @@
     <string name="phone_ops_group_online">متصل ماندن</string>
     <string name="phone_data_summary">%1$s و غیره · %2$d نوع</string>
     <string name="phone_data_ready">خواندن مستقیم</string>
-    <string name="phone_data_needs_helper">برای خواندن مستقیم اول دستیار داخلی را وصل کنید</string>
 </resources>
