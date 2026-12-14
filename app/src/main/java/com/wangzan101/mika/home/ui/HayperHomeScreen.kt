@@ -78,8 +78,10 @@ fun HayperHomeScreen(
                     navigationItems.forEach { (label, action) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
-                                scope.launch { drawerState.close() }
-                                action()
+                                scope.launch {
+                                    drawerState.close()
+                                    action()
+                                }
                             }.padding(horizontal = 12.dp, vertical = 15.dp),
                         ) {
                             Text(label, color = HayperInk, fontSize = 15.sp, fontWeight = FontWeight.Medium)
