@@ -8,20 +8,24 @@ class AuthInputValidatorTest {
     @Test
     fun acceptsValidEmailAndTrimsOuterWhitespace() {
         assertTrue(AuthInputValidator.isValidEmail("user@example.com"))
-        assertTrue(AuthInputValidator.isValidEmail(" user@example.co.in "))
+        assertTrue(AuthInputValidator.isValidEmail(" user+tag@mail.example.co.in "))
     }
 
     @Test
-    fun rejectsMalformedEmailAddresses() {
-        assertFalse(AuthInputValidator.isValidEmail(""))
-        assertFalse(AuthInputValidator.isValidEmail("userexample.com"))
-        assertFalse(AuthInputValidator.isValidEmail("user@"))
-        assertFalse(AuthInputValidator.isValidEmail("user@example"))
+    fun rejectsMalformedEmailAddressesAndInvalidDomainLabels() {
+        listOf(
+            "", "userexample.com", "user@", "user@example",
+            "user..name@example.com", "user@example..com",
+            "user@-example.com", "user@example-.com",
+            "user name@example.com"
+        ).forEach { assertFalse("Expected invalid email: $it", AuthInputValidator.isValidEmail(it)) }
     }
 
     @Test
-    fun enforcesMinimumPasswordLength() {
+    fun enforcesMinimumPasswordLengthAndRejectsWhitespaceOnlyPasswords() {
         assertFalse(AuthInputValidator.isValidPassword("short7"))
+        assertFalse(AuthInputValidator.isValidPassword("        "))
+        assertTrue(AuthInputValidator.isValidPassword("pass word"))
         assertTrue(AuthInputValidator.isValidPassword("longpass8"))
     }
 
