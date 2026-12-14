@@ -26,7 +26,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Validate project structure and security migration
+      - name: Validate project structure and security migrations
         working-directory: HAYPER-AI/android
         run: |
           test -f settings.gradle.kts
@@ -44,6 +44,8 @@ jobs:
           test -f ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
           grep -q "REVOKE ALL PRIVILEGES" ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
           grep -q "TO authenticated" ../supabase/migrations/20261214130941_lock_down_client_table_privileges.sql
+          test -f ../supabase/migrations/20261214131219_lock_down_postgres_default_client_privileges.sql
+          grep -q "ALTER DEFAULT PRIVILEGES" ../supabase/migrations/20261214131219_lock_down_postgres_default_client_privileges.sql
       - name: Run unit tests
         working-directory: HAYPER-AI/android
         run: gradle --no-daemon testDebugUnitTest
