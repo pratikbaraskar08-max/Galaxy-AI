@@ -86,8 +86,7 @@ internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: 
 }
 
 /**
- * 经内置助手(shell)跑命令、替 Mika 授权限。助手不在、命令失败时什么也不改,调用方照常往下走:
- * 拿不到权限的读写会抛 SecurityException,工具如实报 permission_missing,原来经界面的路照样能用。
+ * 经内置助手(shell)运行设备命令,不代用户授予权限。权限必须由 Android 本身确认已授予;缺失时拒绝访问。
  */
 internal class ShellBroker(
     private val context: Context,
