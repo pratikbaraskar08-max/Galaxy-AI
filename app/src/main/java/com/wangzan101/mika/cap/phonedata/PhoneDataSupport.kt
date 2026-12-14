@@ -52,7 +52,8 @@ internal enum class Access(val permissions: List<String>, val vendorPermissions:
     Apps(emptyList(), vendorPermissions = APP_LIST_PERMISSIONS),
     Phone(listOf(Manifest.permission.READ_PHONE_STATE)),
     SettingsRead(emptyList()),
-    SettingsWrite(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
+    SettingsSystemWrite(listOf(Manifest.permission.WRITE_SETTINGS)),
+    SettingsSecureWrite(listOf(PermissionCommands.WRITE_SECURE_SETTINGS)),
     HealthRead(HealthData.readPermissions),
     HealthWrite(HealthData.writePermissions),
     None(emptyList());
@@ -116,6 +117,8 @@ internal class ShellBroker(
     fun has(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     /** Usage access is a special AppOps grant, not a normal runtime permission. */
+    fun hasWriteSettingsAccess(): Boolean = android.provider.Settings.System.canWrite(context)
+
     fun hasAllFilesAccess(): Boolean = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(Manifest.permission.READ_EXTERNAL_STORAGE)
 
     fun hasUsageAccess(): Boolean = runCatching {
