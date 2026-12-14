@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_data_group">手機資料</string>
+    <string name="phone_data_needs_helper">不會自動授權：請只在 Android 設定中啟用您明確需要的手機資料權限。</string>
     <string name="phone_data_access_sms">簡訊</string>
     <string name="phone_data_access_calllog">通話記錄</string>
     <string name="phone_data_access_contacts">聯絡人</string>
