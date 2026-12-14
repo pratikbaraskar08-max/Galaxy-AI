@@ -1,0 +1,35 @@
+name: HAYPER AI Android build
+on:
+  push:
+    branches:
+      - hayper-ai-buildout
+    paths:
+      - "HAYPER-AI/android/**"
+      - ".github/workflows/hayper-ai-android.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assemble-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build debug APK
+        run: gradle -p HAYPER-AI/android --no-daemon assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAYPER-AI-debug-APK
+          path: HAYPER-AI/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
